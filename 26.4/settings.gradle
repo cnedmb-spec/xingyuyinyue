@@ -1,0 +1,26 @@
+// 26.4 多加载器构建：共享源码在 src/，加载器外壳在 fabric/ 与 neoforge/。
+pluginManagement {
+    repositories {
+        maven {
+            name = 'Fabric'
+            url = 'https://maven.fabricmc.net/'
+        }
+        // ModDevGradle（NeoForge 官方 Gradle 插件）与 NeoForge 本体都在这里。
+        // 仅编译 Fabric 时该仓库当前不可达，暂不启用；如需编译 NeoForge 请取消注释。
+        // maven {
+        //     name = 'NeoForged'
+        //     url = 'https://maven.neoforged.net/releases'
+        // }
+        // repo.maven.apache.org 在本机不可用（详见 fabric/build.gradle 的说明），插件解析也走阿里云。
+        maven {
+            name = 'Aliyun'
+            url = 'https://maven.aliyun.com/repository/public'
+        }
+        gradlePluginPortal()
+    }
+}
+
+rootProject.name = 'muoniumplayer-26.4'
+
+include 'fabric'
+include 'neoforge'
