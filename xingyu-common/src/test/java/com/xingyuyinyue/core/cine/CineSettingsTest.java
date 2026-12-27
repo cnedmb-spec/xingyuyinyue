@@ -32,8 +32,8 @@ class CineSettingsTest {
         assertTrue(CineSettings.hideHud());
         assertFalse(CineSettings.showCinematicBars(), "黑边默认关（口味问题）");
         assertEquals(13, CineSettings.cinematicBarPercent());
-        assertEquals(0b00001, CineSettings.transitionMask(), "对齐 Ambient Camera:默认只开黑淡");
-        assertEquals(1.0f, CineSettings.transitionSeconds(), 1.0e-6f, "对齐 fadeDurationSeconds 默认 1.0");
+        assertEquals(0b00000, CineSettings.transitionMask(), "默认无遮罩，机位连续平滑过渡");
+        assertEquals(0.5f, CineSettings.transitionSeconds(), 1.0e-6f, "默认转场/追踪时长 0.5 秒");
         assertEquals(32f, CineSettings.mobFocusRange(), 1.0e-6f, "对齐 mobFocusRange 默认 32");
         assertEquals(0.8f, CineSettings.trackingSoftness(), 1.0e-6f, "对齐 transitionSeconds(tracking) 默认 0.8");
         assertTrue(CineSettings.showStatusMessages());
