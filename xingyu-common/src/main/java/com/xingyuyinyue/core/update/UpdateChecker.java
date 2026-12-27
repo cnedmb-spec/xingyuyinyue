@@ -74,6 +74,7 @@ public final class UpdateChecker {
      * {@code max-age=300}（5 分钟），比 jsDelivr 的 12 小时新得多，所以排在最前面。</p>
      */
     public static final String[] MANIFEST_URLS = {
+            "https://gh-proxy.com/https://raw.githubusercontent.com/cnedmb-spec/xingyuyinyue/main/update.json",
             "https://ghfast.top/https://raw.githubusercontent.com/cnedmb-spec/xingyuyinyue/main/update.json",
             "https://raw.githubusercontent.com/cnedmb-spec/xingyuyinyue/main/update.json",
             "https://gcore.jsdelivr.net/gh/cnedmb-spec/xingyuyinyue@main/update.json",
