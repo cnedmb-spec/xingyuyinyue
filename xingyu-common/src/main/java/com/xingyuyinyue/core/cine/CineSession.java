@@ -8,10 +8,10 @@ final class CineSession {
     private static final long FALLBACK_SHOT_NANOS = 12_000_000_000L;
     private static final long TICK_NANOS = 50_000_000L;
     private static final double TICK_SECONDS = 0.05d;
-    private static final double CAMERA_POSITION_ACCEL = 12d;
-    private static final double CAMERA_POSITION_SPEED = 5d;
-    private static final double CAMERA_ANGLE_ACCEL = 90d;
-    private static final double CAMERA_ANGLE_SPEED = 45d;
+    private static final double CAMERA_POSITION_ACCEL = 8d;
+    private static final double CAMERA_POSITION_SPEED = 3.5d;
+    private static final double CAMERA_ANGLE_ACCEL = 60d;
+    private static final double CAMERA_ANGLE_SPEED = 30d;
     private static final double CAMERA_FOV_ACCEL = 6d;
     private static final double CAMERA_FOV_SPEED = 3d;
 
