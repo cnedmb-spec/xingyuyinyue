@@ -74,15 +74,22 @@ public final class WorldLyricsBridge {
         // 开关默认开启：开着时这条提示没有意义，只有用户手动关掉才提示一次。
         if (HudConfig.worldLyricsHudDraw) return;
         shaderChatWarned = true;
-        try {
-            String hint = "检测到光影包：3D 歌词可能被光影后处理影响（变暗/忽明忽暗）。"
-                    + "如遇异常，请在 全局设置 → 3D 歌词 中开启「更激进的适配」。";
-            Minecraft.getInstance().gui.hud.getChat()
-                    .addClientSystemMessage(net.minecraft.network.chat.Component.literal(hint));
-        } catch (Throwable t) {
-            // 聊天栏不可用（极早期/异常界面状态）不打扰渲染：只留一行日志。
-            logger.info("光影包聊天警告未送达: " + t);
-        }
+        String hint = "检测到光影包：3D 歌词可能被光影后处理影响（变暗/忽明忽暗）。"
+                + "如遇异常，请在 全局设置 → 3D 歌词 中开启「更激进的适配」。";
+        Minecraft mc = Minecraft.getInstance();
+        Runnable post = () -> {
+            try {
+                if (mc.gui != null && mc.gui.hud != null) {
+                    mc.gui.hud.getChat()
+                            .addClientSystemMessage(net.minecraft.network.chat.Component.literal(hint));
+                }
+            } catch (Throwable t) {
+                // 聊天栏不可用（极早期/异常界面状态）不打扰渲染：只留一行日志。
+                logger.info("光影包聊天警告未送达: " + t);
+            }
+        };
+        if (mc.isSameThread()) post.run();
+        else mc.executeIfPossible(post);
     }
 
     /** 一次性诊断日志（Set 去重；仅 xingyu.debug.worldLyrics 开启时输出）。
