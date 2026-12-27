@@ -77,7 +77,17 @@ public class OpenAPIImpl extends OpenAPI {
         // 对外只留三个入口，其中 addClientSystemMessage 正是「本地客户端产生的系统消息」，
         // 与本 mod 的用途一致；另两个（addServerSystemMessage / addPlayerMessage）
         // 会把消息标成来自服务端或某个玩家，语义不对。
-        Minecraft.getInstance().gui.hud.getChat().addClientSystemMessage(Component.literal(message));
+        Minecraft mc = Minecraft.getInstance();
+        if (mc == null) return;
+        Runnable post = () -> {
+            if (mc.gui != null && mc.gui.hud != null) {
+                mc.gui.hud.getChat().addClientSystemMessage(Component.literal(message));
+            }
+        };
+        // 播放/下载等后台线程不能碰聊天栏：字体烘焙会调 OpenGL glGetError，
+        // 没有当前 GL 上下文时 LWJGL 会直接中止 JVM（实测崩溃栈见 Play Thread）。
+        if (mc.isSameThread()) post.run();
+        else mc.executeIfPossible(post);
     }
 
     @Override
