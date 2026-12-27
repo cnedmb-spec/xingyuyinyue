@@ -78,12 +78,12 @@ public final class CineSettings {
      * 转场特效位掩码（bit0 黑淡、bit1 白淡、bit2 横擦、bit3 竖擦、bit4 光圈）。
      * 默认只开黑淡 —— 对齐 Ambient Camera 的 transitionEffect 默认值 1。
      */
-    private static int transitionMask = 0b00001;
+    private static int transitionMask = 0b00000;
     /**
      * 转场时长（秒，每半程）。默认 1.0 —— 对齐 Ambient Camera 的
      * fadeDurationSeconds（0.1..3）。
      */
-    private static float transitionSeconds = 1.0f;
+    private static float transitionSeconds = 0.5f;
     /** 生物追踪镜头总开关。 */
     private static boolean enableMobFocus = true;
     /** 生物搜索半径（格）。默认 32、区间 6..64 —— 对齐 Ambient Camera 的 mobFocusRange。 */
@@ -450,8 +450,8 @@ public final class CineSettings {
             hideHud = true;
             showCinematicBars = false;
             cinematicBarPercent = 13;
-            transitionMask = 0b00001;
-            transitionSeconds = 1.0f;
+            transitionMask = 0b00000;
+            transitionSeconds = 0.5f;
             enableMobFocus = true;
             mobFocusRange = 32f;
             excludeHostileMobs = true;
