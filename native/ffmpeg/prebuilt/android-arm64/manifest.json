@@ -5,7 +5,7 @@
   "javaCppVersion": "1.5.14",
   "provenance": "source-built-android-audio-and-cover-with-official-jni",
   "companion": {
-    "file": "muonium-ffmpeg-android-arm64-8.1.2-1.5.14-81fee037bea0afa5.zip",
+    "file": "xingyu-ffmpeg-android-arm64-8.1.2-1.5.14-81fee037bea0afa5.zip",
     "bytes": 5403484,
     "sha256": "81fee037bea0afa501c02905cfc226e5960d86c07351d56f60a26e6c444b6386"
   },

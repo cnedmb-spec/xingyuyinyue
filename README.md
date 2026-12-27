@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="assets/icon.png" width="108" alt="MuoniumPlayer">
+<img src="assets/icon.png" width="108" alt="XingyuYinyue">
 
-# MuoniumPlayer
+# XingyuYinyue
 
 **把音乐装进 Minecraft。**
 
@@ -19,8 +19,8 @@
 [![Java](https://img.shields.io/badge/Java-17%20%7C%2021%20%7C%2025-e08a1e?style=flat-square&labelColor=2b2b33)](#支持的版本)
 [![平台](https://img.shields.io/badge/%E5%B9%B3%E5%8F%B0-Windows%20%7C%20Linux%20%7C%20macOS%20%7C%20Android-2f7fd0?style=flat-square&labelColor=2b2b33)](#全平台)
 
-[![Stars](https://img.shields.io/github/stars/zihe114514/MuoniumPlayer-multiversion?style=flat-square&label=%E6%98%9F%E6%A0%87&labelColor=2b2b33&color=e44050)](https://github.com/zihe114514/MuoniumPlayer-multiversion/stargazers)
-[![最后提交](https://img.shields.io/github/last-commit/zihe114514/MuoniumPlayer-multiversion?style=flat-square&label=%E6%9C%80%E5%90%8E%E6%8F%90%E4%BA%A4&labelColor=2b2b33&color=606a7a)](https://github.com/zihe114514/MuoniumPlayer-multiversion/commits/main)
+[![Stars](https://img.shields.io/github/stars/zihe114514/xingyuyinyue?style=flat-square&label=%E6%98%9F%E6%A0%87&labelColor=2b2b33&color=e44050)](https://github.com/zihe114514/xingyuyinyue/stargazers)
+[![最后提交](https://img.shields.io/github/last-commit/zihe114514/xingyuyinyue?style=flat-square&label=%E6%9C%80%E5%90%8E%E6%8F%90%E4%BA%A4&labelColor=2b2b33&color=606a7a)](https://github.com/zihe114514/xingyuyinyue/commits/main)
 [![许可](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF-Apache--2.0-4a9e5c?style=flat-square&labelColor=2b2b33)](LICENSE)
 
 <a href="https://qm.qq.com/q/uNHkCoTusU"><img src="https://img.shields.io/badge/QQ%20%E7%BE%A4-276352246-%2312b7f5?style=for-the-badge&labelColor=%2312b7f5&color=%232b2b33" alt="QQ 群 276352246"></a>
@@ -37,7 +37,7 @@
 
 这次更新的两大重点是 **3D 歌词性能大幅优化** 和 **本地资料库全面升级**。我们也重新设计了账号中心，扩展了 IRC 和一起听，并改进了从启动、点歌到下一首自动接续的播放体验。
 
-**特别感谢 [YousaHay](https://github.com/YousaHay)** 在 [PR #65](https://github.com/zihe114514/MuoniumPlayer-multiversion/pull/65) 中移植「花信」和「极光」歌词场景，为 Minecraft 26.3 接入「极光天幕」，优化歌词换句、译文预加载和「商籁」动态文字绘制，并将账号中心重设计为九宫格，把账号管理与音源选择分开。
+**特别感谢 [YousaHay](https://github.com/YousaHay)** 在 [PR #65](https://github.com/zihe114514/xingyuyinyue/pull/65) 中移植「花信」和「极光」歌词场景，为 Minecraft 26.3 接入「极光天幕」，优化歌词换句、译文预加载和「商籁」动态文字绘制，并将账号中心重设计为九宫格，把账号管理与音源选择分开。
 
 **IRC 服务器已迁移。** 由于有人对我们实施勒索，我们更换了 IRC 服务器。使用 IRC 或好友房间的玩家，请和好友一起更新到 3.1.0。新版已内置 IRC，无需单独安装。
 
@@ -106,7 +106,7 @@
 - **GGTU 超分辨率与插帧。** 修复开启插帧后，部分生成帧里看不到播放器界面、HUD 或歌词，导致画面时隐时现的问题。调整玻璃效果的取景时机，避免插帧时采到错误的画面。
 - **Gnetum 4.7.0（Minecraft 26.3 Fabric / NeoForge）。** 播放器 HUD 现在独立刷新，适配 Gnetum 的分帧缓存。修复首次使用快速启动直接进入世界时的加载顺序问题。播放器不再修改 Gnetum 的配置，已有设置保持不变。
 - **IMBlocker 与 IRC 中文输入。** 输入框移动或长消息横向滚动时，IRC 会按可见文字更新输入法光标位置，改善候选框偏移。
-- **lwjgl3ify + SDL3（Minecraft 1.7.10 / GTNH）。** 修复播放器搜索框和 Ctrl+F 搜索时中文候选框停在窗口左上角、切换界面时输入丢失的问题。IRC 位于前台时，输入文字不会误触播放器快捷键。感谢社区贡献 [PR #64](https://github.com/zihe114514/MuoniumPlayer-multiversion/pull/64)。
+- **lwjgl3ify + SDL3（Minecraft 1.7.10 / GTNH）。** 修复播放器搜索框和 Ctrl+F 搜索时中文候选框停在窗口左上角、切换界面时输入丢失的问题。IRC 位于前台时，输入文字不会误触播放器快捷键。感谢社区贡献 [PR #64](https://github.com/zihe114514/xingyuyinyue/pull/64)。
 - **旧版 MuoniumConfig。** 启动时检测到旧版独立设置模组会提示移除，避免快捷键冲突。播放器已内置全局设置，退出游戏后只需从 mods 文件夹移除旧的 MuoniumConfig JAR。
 - **FCL + SimpleFPEWrapper（Android）。** 修复部分设备使用该图形后端时出现的花屏和拖影。
 
@@ -122,9 +122,9 @@
 
 ### 社区反馈修复
 
-- **[Issue #47 · 电影黑边](https://github.com/zihe114514/MuoniumPlayer-multiversion/issues/47)**　修复隐藏 HUD 后运镜和歌词正常、电影黑边却不显示的问题。原反馈环境为 1.20.1 Fabric。
-- **[Issue #66 · DXGI 界面消失](https://github.com/zihe114514/MuoniumPlayer-multiversion/issues/66)**　修复 Minecraft 26.4 在 Vulkan 下开启「优先使用 DXGI 呈现画面」后，主菜单公告和进入世界后的播放器界面均无法显示的问题。
-- **[Issue #67 · 琉璃效果下树叶过亮](https://github.com/zihe114514/MuoniumPlayer-multiversion/issues/67)**　修复关闭「可透视树叶」后，透过琉璃或液态玻璃效果看到的树叶异常发亮的问题。
+- **[Issue #47 · 电影黑边](https://github.com/zihe114514/xingyuyinyue/issues/47)**　修复隐藏 HUD 后运镜和歌词正常、电影黑边却不显示的问题。原反馈环境为 1.20.1 Fabric。
+- **[Issue #66 · DXGI 界面消失](https://github.com/zihe114514/xingyuyinyue/issues/66)**　修复 Minecraft 26.4 在 Vulkan 下开启「优先使用 DXGI 呈现画面」后，主菜单公告和进入世界后的播放器界面均无法显示的问题。
+- **[Issue #67 · 琉璃效果下树叶过亮](https://github.com/zihe114514/xingyuyinyue/issues/67)**　修复关闭「可透视树叶」后，透过琉璃或液态玻璃效果看到的树叶异常发亮的问题。
 
 ### 灵动岛与 HUD
 
@@ -137,7 +137,7 @@
 
 ### 更新方法
 
-退出游戏，下载与 Minecraft 版本和加载器对应的 JAR，替换旧包。mods 文件夹里只保留一份 MuoniumPlayer。1.7.10 请选用 lwjgl3ify 专用包。
+退出游戏，下载与 Minecraft 版本和加载器对应的 JAR，替换旧包。mods 文件夹里只保留一份 XingyuYinyue。1.7.10 请选用 lwjgl3ify 专用包。
 
 ## 演示
 
@@ -474,7 +474,7 @@ Windows / Linux / macOS / Android，电脑和手机启动器都能跑。
 
 Windows 开箱即用；Linux 与安卓首次启动自动补齐组件，按提示重启即可。
 
-产物命名 `MuoniumPlayer-<MC版本>-<加载器>-<mod版本>.jar`。**认准文件名里的 MC 版本号**，1.21.1、1.21.10、1.21.11 相互只差一两个字符，装错不会工作。
+产物命名 `XingyuYinyue-<MC版本>-<加载器>-<mod版本>.jar`。**认准文件名里的 MC 版本号**，1.21.1、1.21.10、1.21.11 相互只差一两个字符，装错不会工作。
 
 > **下载提示**：若你在 3.0.0 热修前下载过 1.20.1 Forge 或任一 NeoForge 版，请从[夸克网盘](https://pan.quark.cn/s/8b69a95da26c)重新下载（修复启动时加载内嵌 IRC 失败，文件名与版本号不变）；Fabric 与 1.7.10 无需重下。
 
@@ -514,7 +514,7 @@ Windows 开箱即用；Linux 与安卓首次启动自动补齐组件，按提示
 
 ### QQ 群 · 276352246
 
-**「Melodify & MuoniumPlayer 的联动小屋喵」**
+**「Melodify & XingyuYinyue 的联动小屋喵」**
 
 <a href="https://qm.qq.com/q/uNHkCoTusU"><img src="assets/qq-group-qr.jpg" width="230" alt="QQ 群 276352246"></a>
 
@@ -548,7 +548,7 @@ Windows 开箱即用；Linux 与安卓首次启动自动补齐组件，按提示
 
 </div>
 
-MuoniumPlayer 由**四位开发者**共同维护：心事抱抱、云杉、N0ne、eyz2021。项目长期开源，音频由各平台 CDN 直发，服务器与流量开销自理。
+XingyuYinyue 由**四位开发者**共同维护：心事抱抱、云杉、N0ne、eyz2021。项目长期开源，音频由各平台 CDN 直发，服务器与流量开销自理。
 
 **赞助完全自愿 —— 不赞助，功能一个都不少。** 所有核心功能、全部音源和免费下载渠道始终对所有人开放。
 
@@ -564,7 +564,7 @@ MuoniumPlayer 由**四位开发者**共同维护：心事抱抱、云杉、N0ne�
 
 ## 关于这个项目
 
-MuoniumPlayer 是一个 **Minecraft 音乐播放器 Mod**，把完整的音乐客户端搬进游戏里。适合这些场景：
+XingyuYinyue 是一个 **Minecraft 音乐播放器 Mod**，把完整的音乐客户端搬进游戏里。适合这些场景：
 
 - 想边玩 MC 边听网易云或 QQ 音乐的歌单，但不想切窗口
 - 服主想给服务器加个音乐系统，又不想让每个玩家额外装客户端

@@ -11,4 +11,4 @@
 ## 不变量
 
 - 本目录**禁止出现任何 Minecraft / 加载器 import**(`net.minecraft`、`net.fabricmc`、`net.neoforged`、`net.minecraftforge`、`org.bukkit`、`com.mojang`)—— 编译期无守卫,靠同步脚本末尾的 grep 检查兜底。
-- `yun.shan.mpsync.net.Proto` 必须与客户端 `com.muoniumplayer.party.MpProto` 的协议版本、通道名、帧格式逐字节一致;改协议是两仓的事,两边各自提交。
+- `yun.shan.mpsync.net.Proto` 必须与客户端 `com.xingyuyinyue.party.MpProto` 的协议版本、通道名、帧格式逐字节一致;改协议是两仓的事,两边各自提交。

@@ -41,7 +41,7 @@ class NativeBundleGuards(unittest.TestCase):
             mutate(report)
         if damaged:
             damaged(files)
-        files[f"META-INF/muonium/ffmpeg/platforms/{platform}.json"] = json.dumps(report).encode()
+        files[f"META-INF/xingyuyinyue/ffmpeg/platforms/{platform}.json"] = json.dumps(report).encode()
         path = self.inputs / ("ffmpeg-audio-candidate-" + platform + ".jar")
         recipe.write_jar(path, files)
         return path
@@ -172,7 +172,7 @@ class NativeBundleGuards(unittest.TestCase):
 
     def test_locked_upstream_licenses_are_staged_byte_for_byte(self):
         entries = dict(recipe.license_entries())
-        prefix = "META-INF/muonium/ffmpeg/licenses/"
+        prefix = "META-INF/xingyuyinyue/ffmpeg/licenses/"
         manifest = json.loads(entries[prefix + "licenses.lock.json"])
         self.assertEqual(len(manifest["files"]), 9)
         self.assertIn(prefix + "javacpp-LICENSE.txt", entries)
@@ -218,7 +218,7 @@ class NativeBundleGuards(unittest.TestCase):
                 self.assertTrue(recipe.expected_native_entries(platform) <= set(names))
             for name, data in recipe.license_entries():
                 self.assertEqual(jar.read(name), data)
-            report = json.loads(jar.read("META-INF/muonium/ffmpeg/bundle-report.json"))
+            report = json.loads(jar.read("META-INF/xingyuyinyue/ffmpeg/bundle-report.json"))
             self.assertFalse(report["releaseReady"])
             self.assertEqual(len(report["platforms"]), 3)
 

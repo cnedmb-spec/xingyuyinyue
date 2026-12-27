@@ -21,7 +21,7 @@ import java.util.UUID;
  */
 public final class ClientProfile {
 
-    /** 客户端标识：{@code melodify}（modernMP）/ {@code muonium}（MuoniumPlayer）/ 其它。 */
+    /** 客户端标识：{@code melodify}（modernMP）/ {@code muonium}（XingyuYinyue）/ 其它。 */
     public String mod = "";
     /** 客户端自报的展示名；为空时由 {@link #displayName()} 从 {@link #mod} 推。 */
     public String modName = "";
@@ -196,13 +196,13 @@ public final class ClientProfile {
         if (modName != null && !modName.isBlank()) return modName;
         switch (mod == null ? "" : mod.toLowerCase(Locale.ROOT)) {
             case "melodify": case "modernmp": return "modernMP";
-            case "muonium":  case "muoniumplayer": return "星域音乐";
+            case "xingyuyinyue": return "星域音乐";
             default: return "未知客户端";
         }
     }
 
     /**
-     * 两个字母的角标：MP = modernMP / Melodify，Mu = MuoniumPlayer，其余「??」。
+     * 两个字母的角标：MP = modernMP / Melodify，Mu = XingyuYinyue，其余「??」。
      *
      * <p>这是需求里点名要的「MP 和 Mu」——成员列表一行放不下完整 mod 名，角标能一眼看出
      * 同一个房间里混着哪两种客户端（它们的对时行为必须一致，混房时这一列很有用）。
@@ -210,7 +210,7 @@ public final class ClientProfile {
     public String badge() {
         switch (mod == null ? "" : mod.toLowerCase(Locale.ROOT)) {
             case "melodify": case "modernmp": return "MP";
-            case "muonium":  case "muoniumplayer": return "Mu";
+            case "xingyuyinyue": return "Mu";
             default: return "??";
         }
     }

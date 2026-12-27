@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="assets/icon.png" width="88" alt="MuoniumPlayer">
+<img src="assets/icon.png" width="88" alt="XingyuYinyue">
 
-# MuoniumPlayer
+# XingyuYinyue
 
 **把音乐装进 Minecraft。**
 
@@ -18,8 +18,8 @@
 [![Java](https://img.shields.io/badge/Java-17%20%7C%2021%20%7C%2025-e08a1e?style=flat-square&labelColor=2b2b33)](#支持的版本)
 [![平台](https://img.shields.io/badge/%E5%B9%B3%E5%8F%B0-Windows%20%7C%20Linux%20%7C%20macOS%20%7C%20Android-2f7fd0?style=flat-square&labelColor=2b2b33)](#全平台)
 
-[![Stars](https://img.shields.io/github/stars/zihe114514/MuoniumPlayer-multiversion?style=flat-square&label=%E6%98%9F%E6%A0%87&labelColor=2b2b33&color=e44050)](https://github.com/zihe114514/MuoniumPlayer-multiversion/stargazers)
-[![最后提交](https://img.shields.io/github/last-commit/zihe114514/MuoniumPlayer-multiversion?style=flat-square&label=%E6%9C%80%E5%90%8E%E6%8F%90%E4%BA%A4&labelColor=2b2b33&color=606a7a)](https://github.com/zihe114514/MuoniumPlayer-multiversion/commits/main)
+[![Stars](https://img.shields.io/github/stars/zihe114514/xingyuyinyue?style=flat-square&label=%E6%98%9F%E6%A0%87&labelColor=2b2b33&color=e44050)](https://github.com/zihe114514/xingyuyinyue/stargazers)
+[![最后提交](https://img.shields.io/github/last-commit/zihe114514/xingyuyinyue?style=flat-square&label=%E6%9C%80%E5%90%8E%E6%8F%90%E4%BA%A4&labelColor=2b2b33&color=606a7a)](https://github.com/zihe114514/xingyuyinyue/commits/main)
 [![许可](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF-Apache--2.0-4a9e5c?style=flat-square&labelColor=2b2b33)](LICENSE)
 
 <a href="https://qm.qq.com/q/uNHkCoTusU"><img src="https://img.shields.io/badge/QQ%20%E7%BE%A4-27635246-%2312b7f5?style=for-the-badge&labelColor=%2312b7f5&color=%232b2b33" alt="QQ 群 27635246"></a>

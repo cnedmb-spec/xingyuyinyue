@@ -209,24 +209,24 @@
     {
       "requirement": "Downloaded audio and container probe",
       "files": [
-        "muonium-common/src/main/java/com/muoniumplayer/core/ncm/music/AudioContainerSupport.java",
-        "muonium-common/src/main/java/com/muoniumplayer/core/ncm/music/AudioCacheFiles.java",
-        "muonium-common/src/main/java/com/muoniumplayer/core/ncm/music/CloudMusic.java"
+        "xingyu-common/src/main/java/com/xingyuyinyue/core/ncm/music/AudioContainerSupport.java",
+        "xingyu-common/src/main/java/com/xingyuyinyue/core/ncm/music/AudioCacheFiles.java",
+        "xingyu-common/src/main/java/com/xingyuyinyue/core/ncm/music/CloudMusic.java"
       ],
       "retained": "WAV, FLAC, MPEG audio, ADTS AAC, MP4/M4A and Ogg; plus explicit optional music/container decoder headroom"
     },
     {
       "requirement": "Broadcast radio",
       "files": [
-        "muonium-common/src/main/java/com/muoniumplayer/core/ncm/music/LiveStreamPlayer.java",
-        "muonium-common/src/main/java/com/muoniumplayer/core/ncm/music/LiveStreamSession.java"
+        "xingyu-common/src/main/java/com/xingyuyinyue/core/ncm/music/LiveStreamPlayer.java",
+        "xingyu-common/src/main/java/com/xingyuyinyue/core/ncm/music/LiveStreamSession.java"
       ],
       "retained": "HTTP long-lived MP3 stream; bounded buffering, cancellation, pause, volume, station ownership; headers/ICY metadata must remain available"
     },
     {
       "requirement": "Animated video cover",
       "files": [
-        "muonium-common/src/main/java/com/muoniumplayer/core/ncm/music/VideoCoverFrames.java"
+        "xingyu-common/src/main/java/com/xingyuyinyue/core/ncm/music/VideoCoverFrames.java"
       ],
       "retained": "In-process JavaCPP H.264/HEVC decode and libswscale conversion to bounded RGBA frames; application owns frame/dimension/time budgets, sampling, padding, cancellation and static-cover fallback. No subprocess, PNG encoder or libavfilter pipeline."
     },
@@ -238,8 +238,8 @@
     {
       "requirement": "FLAC legacy trailing TAG local bounded view",
       "files": [
-        "muonium-common/src/main/java/com/muoniumplayer/core/audio/ffmpeg/LocalFileReadView.java",
-        "muonium-common/src/main/java/com/muoniumplayer/core/audio/ffmpeg/FfmpegAudioDecoder.java"
+        "xingyu-common/src/main/java/com/xingyuyinyue/core/audio/ffmpeg/LocalFileReadView.java",
+        "xingyu-common/src/main/java/com/xingyuyinyue/core/audio/ffmpeg/FfmpegAudioDecoder.java"
       ],
       "retained": "subfile input protocol plus file; exact FFmpeg 8.1.2 subfile start/end view, preserving strict FLAC CRC/STREAMINFO validation without editing source or adding codec fallback"
     }

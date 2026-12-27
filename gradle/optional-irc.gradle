@@ -1,6 +1,6 @@
 // Local, optional runtime mod. Never put IRC on the player's compile classpath.
 def dir = rootProject.file("libs/${project.name}")
-def irc = new File(dir, 'MuoniumIRC.jar')
+def irc = new File(dir, 'XingyuIRC.jar')
 if (!irc.isFile() || providers.gradleProperty('withoutIrc').map { it.toBoolean() }.getOrElse(false)) return
 
 def fabric = project.name == 'fabric'
@@ -8,9 +8,9 @@ def descriptor = fabric ? 'fabric.mod.json' :
         (project.name == 'forge' ? 'META-INF/mods.toml' : 'META-INF/neoforge.mods.toml')
 def ircVersion
 new java.util.zip.ZipFile(irc).withCloseable { zip ->
-    def config = zip.getEntry('META-INF/muonium/irc/connection.properties')
+    def config = zip.getEntry('META-INF/xingyuyinyue/irc/connection.properties')
     if (config && zip.getInputStream(config).getText('UTF-8').readLines().contains('mode=production')
-            && !zip.getEntry('META-INF/muonium/irc/release.token')) {
+            && !zip.getEntry('META-INF/xingyuyinyue/irc/release.token')) {
         throw new GradleException('Unsigned production IRC library. Rebuild with build_player.py or use -PwithoutIrc=true.')
     }
     def entry = zip.getEntry(descriptor)
@@ -18,9 +18,9 @@ new java.util.zip.ZipFile(irc).withCloseable { zip ->
     def data = zip.getInputStream(entry).getText('UTF-8')
     if (fabric) {
         def mod = new groovy.json.JsonSlurper().parseText(data)
-        if (mod.id == 'muonium_irc' && mod.depends.minecraft == project.minecraft_version &&
+        if (mod.id == 'xingyu_irc' && mod.depends.minecraft == project.minecraft_version &&
                 mod.depends.muonium == '*') ircVersion = mod.version
-    } else if (data.contains('modId="muonium_irc"') &&
+    } else if (data.contains('modId="xingyu_irc"') &&
             data.contains('versionRange="[' + project.minecraft_version + ']"')) {
         def match = data =~ /(?m)^version="([^"]+)"/
         if (match.find()) ircVersion = match.group(1)
@@ -30,10 +30,10 @@ if (!ircVersion) throw new GradleException("Incompatible IRC library: $irc")
 repositories {
     exclusiveContent {
         forRepository { flatDir { dirs dir } }
-        filter { includeModule('local.muonium', 'MuoniumIRC') }
+        filter { includeModule('local.muonium', 'XingyuIRC') }
     }
 }
-dependencies.add(fabric ? 'include' : 'jarJar', "local.muonium:MuoniumIRC:$ircVersion") {
+dependencies.add(fabric ? 'include' : 'jarJar', "local.muonium:XingyuIRC:$ircVersion") {
     transitive = false
 }
 logger.lifecycle("Embedding ${irc.name} ($ircVersion) in ${project.path}")

@@ -10,7 +10,7 @@ import zipfile
 import recipe
 
 PLATFORMS = {"linux-x86_64": 62, "android-arm64": 183}
-REPORT_PREFIX = "META-INF/muonium/ffmpeg/platforms/"
+REPORT_PREFIX = "META-INF/xingyuyinyue/ffmpeg/platforms/"
 
 
 def source_provenance(value):
@@ -112,7 +112,7 @@ def package(candidate, platform, destination):
     draft = destination / (platform + ".candidate.zip")
     recipe.write_jar(draft, entries)
     digest = recipe.sha(draft)
-    final = destination / f"muonium-ffmpeg-{platform}-{recipe.CAP['ffmpegMavenVersion']}-{digest[:16]}.zip"
+    final = destination / f"xingyu-ffmpeg-{platform}-{recipe.CAP['ffmpegMavenVersion']}-{digest[:16]}.zip"
     if final.exists():
         if recipe.sha(final) != digest:
             raise ValueError("Refusing to replace an existing different archive")

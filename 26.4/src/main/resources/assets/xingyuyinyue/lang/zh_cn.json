@@ -1,0 +1,12 @@
+{
+  "key.category.xingyuyinyue.player": "星域音乐",
+  "key.xingyuyinyue.open_music": "打开音乐界面",
+  "key.xingyuyinyue.previous_track": "上一曲",
+  "key.xingyuyinyue.next_track": "下一曲",
+  "key.xingyuyinyue.volume_up": "增加音乐音量",
+  "key.xingyuyinyue.volume_down": "降低音乐音量",
+  "key.xingyuyinyue.toggle_pause": "暂停 / 继续播放",
+  "key.xingyuyinyue.quick_search": "快捷搜索（从灵动岛唤出）",
+  "key.xingyuyinyue.ambient_now": "立即按环境切一首",
+  "key.xingyuyinyue.speaker_place": "放置 / 移除世界声源（音箱）"
+}

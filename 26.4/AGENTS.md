@@ -37,5 +37,5 @@ GlBackend.createDevice 创建 FrontendGpuDevice。通过 FrontendDeviceAccessor 
 ### 2026-12-18 验证记录
 
 - Java 25.0.3，Windows 11 x64，按上面的开发依赖运行。Fabric 的 :fabric:test 和 :fabric:build、NeoForge 的 :neoforge:build 分别通过。构建使用本机临时 Gradle init 脚本提供已缓存的同坐标依赖，未验证纯在线冷启动。两份主包通过 ZIP 校验并核对了版本范围与 Mixin 配置。
-- 分别执行 :fabric:runClient、:neoforge:runClient，设置 JVM 属性 muonium.vulkan.probe、muonium.vulkan.probe.resize、muonium.vulkan.probe.exit 为 true。GTX 1650 上两个开发客户端均从 854×480 切至 960×540，各自回读 120 帧，零差异，呈现 120 帧后正常退出。
+- 分别执行 :fabric:runClient、:neoforge:runClient，设置 JVM 属性 xingyu.vulkan.probe、xingyu.vulkan.probe.resize、xingyu.vulkan.probe.exit 为 true。GTX 1650 上两个开发客户端均从 854×480 切至 960×540，各自回读 120 帧，零差异，呈现 120 帧后正常退出。
 - 探针与正常 UI 互斥，仅验证 Vulkan 窗口合成、回读、缩放和退出。未验证正式包安装、Loader 下限、OpenGL、DX12、播放器交互、进入世界后的歌词和一起听。启动日志出现在线服务握手或认证失败，不能据此判断联网能力。

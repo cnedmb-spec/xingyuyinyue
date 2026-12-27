@@ -1,4 +1,4 @@
-# MuoniumPlayer 仓库开发规范
+# XingyuYinyue 仓库开发规范
 
 > 适用：本私有 monorepo 的开发者与 AI 助手。最后核对：2026-12-18。
 > 本文规定仓库级边界、工作流程与验收要求；不是用户安装指南，也不是 Minecraft 通用模板。
@@ -6,7 +6,7 @@
 ## 1. 先读规则，再改代码
 
 1. 阅读本文，以及工作目录下更具体的 `AGENTS.md`。
-2. 涉及共享主体时读 `muonium-common/AGENTS.md`；涉及一起听时读 `mpparty-common/AGENTS.md`。
+2. 涉及共享主体时读 `xingyu-common/AGENTS.md`；涉及一起听时读 `mpparty-common/AGENTS.md`。
 3. 动子系统前找 `docs/实现约定-<主题>.md`；线上资产另读 `docs/维护总纲-*.md`。
 4. 用目标树的配置、源码和测试确认事实，再开始改动；不能把旧注释、方案或参考仓当成当前实现。
 
@@ -36,12 +36,12 @@
 
 ## 2. 项目与构建模型
 
-MuoniumPlayer 是 Minecraft **纯客户端**音乐 mod，mod id 为 `muonium`，支持多音源、播放器/HUD、音效、AUTOMIX、世界歌词与一起听等功能。
+XingyuYinyue 是 Minecraft **纯客户端**音乐 mod，mod id 为 `muonium`，支持多音源、播放器/HUD、音效、AUTOMIX、世界歌词与一起听等功能。
 
 - **9 个独立 Gradle 工程**，每棵版本树有自己的 wrapper、settings、依赖与 JDK 配置。
 - **17 个加载器子工程/构建目标**：Fabric 8、NeoForge 7、现代 Forge 1、Forge lwjgl3ify 1。
 - 八棵现代树各有两个加载器子工程，1.7.10 仅有 client 子工程。下文「八树」专指现代树。各树保持独立构建。
-- `muonium-common`、`mpparty-common` 和 `mpserver-core` 是挂载的源码目录，**不是可独立构建的 Gradle 模块**。
+- `xingyu-common`、`mpparty-common` 和 `mpserver-core` 是挂载的源码目录，**不是可独立构建的 Gradle 模块**。
 - 纯客户端不等于禁止访问集成服务器：局域网一起听会使用内嵌房间引擎；这不意味着主 mod 支持安装到独立服务端。
 - 主开发/新功能验证树是 **26.3**；共享业务直接改共享根，不先复制到 26.3。已有旧版本专属缺陷可在对应树修复，同时检查其他树是否受影响。
 
@@ -75,7 +75,7 @@ MuoniumPlayer 是 Minecraft **纯客户端**音乐 mod，mod id 为 `muonium`，
 
 | 路径 | 职责与约束 |
 | --- | --- |
-| `muonium-common/` | 八树主体 Java、资源及共用测试；版本/加载器中立，见目录规范 |
+| `xingyu-common/` | 八树主体 Java、资源及共用测试；版本/加载器中立，见目录规范 |
 | `<树>/src/main/java/` | 两加载器共用的本树版本差异层；不是第二份业务主体 |
 | `<树>/<加载器>/src/main/` | 加载器入口、事件、网络、元数据、AW/AT 等宿主配置 |
 | `<树>/src/main/resources/` | 本树资源，现有语言文件等；不要与共享/外壳资源重复覆盖 |
@@ -105,7 +105,7 @@ MuoniumPlayer 是 Minecraft **纯客户端**音乐 mod，mod id 为 `muonium`，
 7. **最老支持车道决定共享语言/API 基线**：共享 Java 不超过 Java 17，并遵守 Java 17 API 上限。26.3 编译通过不代表八树通过。
 8. **本项目不使用 Kotlin**：保持现有 Java 入口和 Mixin；未来暂不考虑引入 Kotlin、协程或更换线程模型。
 
-共享文件新增、归属变更、`SharedLayoutStaticTest` 留守表和历史迁移工具的正确用法见 `muonium-common/AGENTS.md`。
+共享文件新增、归属变更、`SharedLayoutStaticTest` 留守表和历史迁移工具的正确用法见 `xingyu-common/AGENTS.md`。
 
 ## 6. 子系统契约与外部仓库
 
@@ -120,7 +120,7 @@ MuoniumPlayer 是 Minecraft **纯客户端**音乐 mod，mod id 为 `muonium`，
 
 ### 6.2 全局设置与 HUD 工作室：内置 SPlayer 界面
 
-设置直接内置于播放器，没有独立按键，也不是独立 Screen。入口是播放器顶栏设置菜单的「全局设置」，调用 `NCMScreen.openSettings()` 打开应用内弹层 `SPlayerSettingsSheet`（`muonium-common/.../core/screens/ncm/SPlayerSettings*`）；弹层标题栏的「编辑 HUD」经各树 `compat/mc/SettingsHostAccess.openHudStudio()` 进入全屏 `HudStudioScreen`（`core/screens/hudstudio/`）。两套界面八树共用共享根的一份源码。
+设置直接内置于播放器，没有独立按键，也不是独立 Screen。入口是播放器顶栏设置菜单的「全局设置」，调用 `NCMScreen.openSettings()` 打开应用内弹层 `SPlayerSettingsSheet`（`xingyu-common/.../core/screens/ncm/SPlayerSettings*`）；弹层标题栏的「编辑 HUD」经各树 `compat/mc/SettingsHostAccess.openHudStudio()` 进入全屏 `HudStudioScreen`（`core/screens/hudstudio/`）。两套界面八树共用共享根的一份源码。
 
 - 设置内容只来自共享的 `HudSettingsModel`（`core/screens/hud/`），条目读写落在 `HudConfig` / `HudSetting`。弹层、设置搜索（`core/screens/ncm/search/`）与预设域都读这一个模型，不在界面里另抄条目。
 - 不再保留独立设置 MOD、外部设置界面或反射桥：旧 Skija 设置中心（`configskija/`）、旧 HUD 编辑器、OneConfig/MuoniumConfig/ModernUI 桥接与 ModernUI 面板（`<树>/external/modernui/`）已于 2026-11-29 移除。不得以“可选适配”名义加回第二条设置入口或新的宿主触点；H 键不再绑定。
@@ -162,7 +162,7 @@ MuoniumPlayer 是 Minecraft **纯客户端**音乐 mod，mod id 为 `muonium`，
 .\tools\bump-version.ps1 -CheckOnly
 ```
 
-**副作用先看清**：`build-all.ps1` 默认清理输出目录旧的 `MuoniumPlayer-*.jar`，即使任务只是测试；测试使用 `-KeepOldJars`。完整构建的 `collectDist` 仍会替换对应车道的旧包，`-KeepOldJars` 不是产物备份开关。脚本还会写日志；保留需留存的日志时指定新的 `-LogFile`。`-Offline` 仅在依赖缓存齐全时使用。
+**副作用先看清**：`build-all.ps1` 默认清理输出目录旧的 `XingyuYinyue-*.jar`，即使任务只是测试；测试使用 `-KeepOldJars`。完整构建的 `collectDist` 仍会替换对应车道的旧包，`-KeepOldJars` 不是产物备份开关。脚本还会写日志；保留需留存的日志时指定新的 `-LogFile`。`-Offline` 仅在依赖缓存齐全时使用。
 
 单树命令在该树目录执行，手动运行时核对启动器 JDK、daemon 和 toolchain：
 
@@ -179,9 +179,9 @@ MuoniumPlayer 是 Minecraft **纯客户端**音乐 mod，mod id 为 `muonium`，
 #### 主项目交付默认内嵌 IRC（17 个目标）
 
 - 任何交付给用户的主项目 JAR，单版本、全量和热修构建均须带上对应的 IRC。用户明确要求纯播放器时才交付无 IRC 包。播放器仍须能独立运行，IRC 依赖播放器。构建所需的 `-PwithoutIrc=true` 中间包只用于编译或独立运行验证。
-- 现代版先检查 `<版本树>/libs/<加载器>/MuoniumIRC.jar`。按目标 Minecraft、加载器和本次服务器配置核对，IRC 源码或配置变化时重新生成。缺包时先补建，[嵌入脚本](gradle/optional-irc.gradle) 在文件不存在时会直接跳过。不得将跳过 IRC 的成功构建当成交付完成。
+- 现代版先检查 `<版本树>/libs/<加载器>/XingyuIRC.jar`。按目标 Minecraft、加载器和本次服务器配置核对，IRC 源码或配置变化时重新生成。缺包时先补建，[嵌入脚本](gradle/optional-irc.gradle) 在文件不存在时会直接跳过。不得将跳过 IRC 的成功构建当成交付完成。
 - 单打 26.3 Fabric 时，确认库有效后在该树执行 `.\gradlew.bat :fabric:build`。正式签名交付从 IRC 仓库根目录运行 `py -B IRC/integration/publish.py build --target 26.3/fabric`，其他目标替换版本和加载器。使用已配对的服务器配置。全量构建去掉 `--target` 处理 16 个现代组合，再按 [1.7.10 规则](1.7.10-lwjgl3ify/AGENTS.md) 单独构建 GTNH。
-- 验收最终 JAR。Fabric 的 `META-INF/jars/`、Forge 和 NeoForge 的 `META-INF/jarjar/` 中应各有且仅有一份对应的 `MuoniumIRC.jar`，内容与本次输入库一致。核对加载器注册、连接模式和目标地址，正式包还须核对证书、发行凭据及最终 JAR 的配套 `.sig`。签名后不得重新打包。缺库、缺签名或配置不符时先修复再交付，无法完成则列出受阻目标。
+- 验收最终 JAR。Fabric 的 `META-INF/jars/`、Forge 和 NeoForge 的 `META-INF/jarjar/` 中应各有且仅有一份对应的 `XingyuIRC.jar`，内容与本次输入库一致。核对加载器注册、连接模式和目标地址，正式包还须核对证书、发行凭据及最终 JAR 的配套 `.sig`。签名后不得重新打包。缺库、缺签名或配置不符时先修复再交付，无法完成则列出受阻目标。
 
 | 改动类型 | 至少验证 |
 | --- | --- |
@@ -204,10 +204,10 @@ UI/音频/网络改动按影响补测：首次启动与重进、切歌/暂停/�
 
 - 新增第三方库先判断 MC 是否自带、JNI/模块/服务资源是否允许 relocation。沿用既有 include/JarJar/relocate 分类；不要重新打包 MC 自带库，也不要重新引入 `kotlin.*`。
 - Fabric 与另一 loader 的库集合/能力应对齐，但实现方式无需强行相同。改打包后检查**最终发布 jar**；开发 classpath 正常不是发布成功。
-- mod 版本只通过 `bump-version.bat` / `tools/bump-version.ps1` 修改。现代树各三处，1.7.10 为 gradle.properties、client 下的 Client.MOD_VERSION 与 Extension.VERSION，另加共享 `MuoniumPlayerExtension.VERSION`，不要手工维护散落常量或 UI 字面量。
+- mod 版本只通过 `bump-version.bat` / `tools/bump-version.ps1` 修改。现代树各三处，1.7.10 为 gradle.properties、client 下的 Client.MOD_VERSION 与 Extension.VERSION，另加共享 `XingyuYinyueExtension.VERSION`，不要手工维护散落常量或 UI 字面量。
 - 子集热修前检查脚本实际逻辑：当前按 `Trees.Count >= 5` 自动同步 Extension，**不是按是否恰好覆盖全部八树判断**。不能照旧帮助文字假定子集一定不动共享版本。
 - 发布配置区分 `loader_version` / `loader_min_version`、`neoforge_version` / `neoforge_min_version` 等。降低声明下限必须有 API/前置与运行证据，不等于改一个元数据字符串。
-- 发布 jar 为 `MuoniumPlayer-<mc>-<loader>-<mod版本>.jar`；不把 sources、dev、旧版本或 embedded 临时包当主包。
+- 发布 jar 为 `XingyuYinyue-<mc>-<loader>-<mod版本>.jar`；不把 sources、dev、旧版本或 embedded 临时包当主包。
 - 提交用 Conventional Commits + 中文主题，说明目的/原因。共享业务与树内适配尽量拆成可审查的完整提交；依赖关系和整批验收必须说清，不制造“单个提交已全树通过”的假象。
 - 不提交产物、日志、运行期配置、账号凭据、缓存与快照。提交前看 `git status` 和实际 diff，不因文件被忽略而假定其改动已保存到 Git。
 - 未明确授权不执行 commit/push/release、线上更新清单或部署；发布前读 release 技能与线上维护约定。

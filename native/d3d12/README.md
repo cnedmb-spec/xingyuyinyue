@@ -1,4 +1,4 @@
-# MuoniumPlayer 的 Direct3D 12 界面渲染
+# XingyuYinyue 的 Direct3D 12 界面渲染
 
 支持 Windows 10 / 11 x64。请先确认下载的 JAR 与 Minecraft 版本、加载器一致。支持的版本为 1.20.1 Fabric / Forge，以及 1.21.1、1.21.10、1.21.11、26.1.2、26.2、26.3 的 Fabric / NeoForge。
 
@@ -29,17 +29,17 @@ Set-Location 26.3
 .\gradlew.bat :fabric:build :neoforge:build
 ```
 
-1.20.1 的第二个任务用 `:forge:build`。七树全部加载器默认嵌入 DLL，文件缺失或为空时打包失败。仅在明确需要无 DX12 的开发包时使用 `-PmuoniumDx12=false`。开发时可用 `-Dmuonium.dx12.native=<可信 DLL 绝对路径>` 明确覆盖内置库。修改 JNI 接口后需同步 ABI 并重建两端。没有本机偏好时，`-Dmuonium.dx12.enabled=true` 与 `-Dmuonium.dx12.fps=60` 可提供启动默认值。
+1.20.1 的第二个任务用 `:forge:build`。七树全部加载器默认嵌入 DLL，文件缺失或为空时打包失败。仅在明确需要无 DX12 的开发包时使用 `-PxingyuDx12=false`。开发时可用 `-Dxingyu.dx12.native=<可信 DLL 绝对路径>` 明确覆盖内置库。修改 JNI 接口后需同步 ABI 并重建两端。没有本机偏好时，`-Dxingyu.dx12.enabled=true` 与 `-Dxingyu.dx12.fps=60` 可提供启动默认值。
 
 ## 诊断
 
 在隔离的开发实例临时加以下参数，测试将调整窗口并退出客户端。
 
 ```text
--Dmuonium.dx12.enabled=true
--Dmuonium.dx12.probe=true
--Dmuonium.dx12.probe.resize=true
--Dmuonium.dx12.probe.exit=true
+-Dxingyu.dx12.enabled=true
+-Dxingyu.dx12.probe=true
+-Dxingyu.dx12.probe.resize=true
+-Dxingyu.dx12.probe.exit=true
 ```
 
 诊断用测试图替代 DX12 界面，在合成前后读取 48×1 像素，验证变色块、半透明红色和未覆盖区域。第 60 次合成后改变尺寸。预期日志为 `[Muonium/DX12Probe] PASS checked=120 mismatches=0 swaps=120 resized=true`。26.2、26.3 在 present 返回处计数，早期版本在窗口交换前的合成回调计数。正常模式不执行这些读取。诊断后去掉参数，再单独检查真实界面。

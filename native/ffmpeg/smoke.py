@@ -98,7 +98,7 @@ def smoke(args):
     cpp = fetch("javacpp", cache)
     ff = fetch("ffmpegJava", cache)
     with zipfile.ZipFile(candidate) as jar:
-        report_name = next(name for name in jar.namelist() if name.startswith("META-INF/muonium/ffmpeg/platforms/"))
+        report_name = next(name for name in jar.namelist() if name.startswith("META-INF/xingyuyinyue/ffmpeg/platforms/"))
         report = json.loads(jar.read(report_name))
         if report["platform"].startswith("android"):
             fail("Android JNI must be tested in the actual launcher/device; a desktop JVM is not evidence")

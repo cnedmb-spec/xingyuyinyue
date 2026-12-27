@@ -1,6 +1,6 @@
 # Audio runtime license texts
 
-核对日期：2026-11-25。此目录供运行时打包复制到 `META-INF/muonium/ffmpeg/licenses/`。
+核对日期：2026-11-25。此目录供运行时打包复制到 `META-INF/xingyuyinyue/ffmpeg/licenses/`。
 上游文本按字节复制，不重排、不改换行；`licenses.lock.json` 记录官方来源、精确 release / archive member、原归档 SHA256 和文本 SHA256。
 `.gitattributes` 保留原始 CRLF/LF，仅用于仓库字节稳定性，无需放入 runtime。
 

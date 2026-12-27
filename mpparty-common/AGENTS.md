@@ -1,6 +1,6 @@
 # mpparty-common 一起听共享层规范
 
-> 继承根 `AGENTS.md`，语言/依赖/布局底线参照 `muonium-common/AGENTS.md`。核对：2026-11-11。
+> 继承根 `AGENTS.md`，语言/依赖/布局底线参照 `xingyu-common/AGENTS.md`。核对：2026-11-11。
 
 ## 定位与边界
 

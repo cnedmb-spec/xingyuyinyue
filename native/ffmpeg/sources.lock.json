@@ -101,7 +101,7 @@
   "licenseInventory": {
     "file": "licenses/licenses.lock.json",
     "sha256": "1a8e0b66cf8ac1e2dd7cd93174c93bb0150a277a85f04c8020f210397f224baa",
-    "destination": "META-INF/muonium/ffmpeg/licenses/",
+    "destination": "META-INF/xingyuyinyue/ffmpeg/licenses/",
     "scope": "listed core/default-build dependencies; stock external-dependency notices are not claimed complete"
   }
 }

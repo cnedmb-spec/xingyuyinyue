@@ -306,7 +306,7 @@ def package_platform(work, platform, tls_hardening=False, synthetic=False):
         # capture our JNI bindings' imports by base-name collision.
         rename_cohort(native, patch_imports_first=not synthetic)
         verify_cohort(native, inspect_imports=not synthetic)
-    report_dir = stage / "META-INF/muonium/ffmpeg/platforms"
+    report_dir = stage / "META-INF/xingyuyinyue/ffmpeg/platforms"
     enabled = audit_config(work / "ffmpeg-build")
     files = {str(path.relative_to(stage)).replace(os.sep, "/"): {"sha256": sha(path), "bytes": path.stat().st_size}
              for path in sorted(stage.rglob("*")) if path.is_file()}
@@ -380,7 +380,7 @@ def aggregate(args):
     platform_report = []
     for path in paths:
         with zipfile.ZipFile(path) as jar:
-            reports = [name for name in jar.namelist() if name.startswith("META-INF/muonium/ffmpeg/platforms/")]
+            reports = [name for name in jar.namelist() if name.startswith("META-INF/xingyuyinyue/ffmpeg/platforms/")]
             if len(reports) != 1:
                 fail("Expected one platform report: " + str(path))
             report = json.loads(jar.read(reports[0]))
@@ -421,28 +421,28 @@ def aggregate(args):
         for name, data in java_entries(fetch(key, cache)):
             if name in entries and entries[name] != data:
                 if name.startswith("META-INF/"):
-                    name = "META-INF/muonium/ffmpeg/upstream/" + key + "/" + name[9:]
+                    name = "META-INF/xingyuyinyue/ffmpeg/upstream/" + key + "/" + name[9:]
                 else:
                     fail("Nonidentical duplicate Java resource: " + name)
             entries[name] = data
     with zipfile.ZipFile(fetch("certifi", cache)) as z:
-        entries["META-INF/muonium/ffmpeg/cacert.pem"] = z.read("certifi/cacert.pem")
+        entries["META-INF/xingyuyinyue/ffmpeg/cacert.pem"] = z.read("certifi/cacert.pem")
     # License texts are staged from this checkout, with locked upstream source/file hashes.
     # Aggregate needs only the declared source candidates + pinned Java/CA artifacts.
     for name, data in license_entries():
         entries[name] = data
     entries["META-INF/MANIFEST.MF"] = ("Manifest-Version: 1.0\r\n"
-        "Automatic-Module-Name: muonium.ffmpeg.audio\r\n"
+        "Automatic-Module-Name: xingyu.ffmpeg.audio\r\n"
         "Muonium-Native-Provenance: " + PROVENANCE + "\r\n\r\n").encode()
     for entry in LOCK.get("patches", []):
-        entries["META-INF/muonium/ffmpeg/" + entry["file"]] = (ROOT / entry["file"]).read_bytes()
+        entries["META-INF/xingyuyinyue/ffmpeg/" + entry["file"]] = (ROOT / entry["file"]).read_bytes()
     for name in ("capabilities.json", "sources.lock.json"):
-        entries["META-INF/muonium/ffmpeg/" + name] = (ROOT / name).read_bytes()
+        entries["META-INF/xingyuyinyue/ffmpeg/" + name] = (ROOT / name).read_bytes()
     report = {"schemaVersion": 1, "provenance": PROVENANCE, "platforms": platform_report,
               "releaseReady": False, "androidRuntime": "not-verified-by-host-CI",
               "tlsHardening": next(iter(profiles)), "tlsSecurityProductionVerified": False,
               "distribution": "internal source-candidate aggregate; Windows and Android embedded, other ABIs on demand"}
-    entries["META-INF/muonium/ffmpeg/bundle-report.json"] = (json.dumps(report, indent=2) + "\n").encode()
+    entries["META-INF/xingyuyinyue/ffmpeg/bundle-report.json"] = (json.dumps(report, indent=2) + "\n").encode()
     write_jar(args.output, entries)
     dump(args.output.with_suffix(".report.json"), {**report, "bundleBytes": args.output.stat().st_size, "sha256": sha(args.output)})
     print(f"Internal source-candidate aggregate: {args.output} ({args.output.stat().st_size} bytes). Not a release verification.")
