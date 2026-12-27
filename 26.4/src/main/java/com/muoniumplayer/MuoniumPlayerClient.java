@@ -231,7 +231,8 @@ public final class MuoniumPlayerClient {
         //    有新版本时由 GuiUpdateNotice 在主菜单弹一次提示。检查不可关闭，用户只能「先不更新」有限几次。
         UpdateChecker.beginCheck(MOD_VERSION, MC_VERSION, loaderId);
 
-        // 5. 公告：定制版已移除公告中心，不再拉取公告清单。
+        // 5. 公告：载入星河内置的中文公告、赞助与交流群内容（不联网、不读原作者清单）。
+        AnnouncementChecker.beginFetch(MOD_VERSION, MC_VERSION, loaderId);
 
         // 6. 世界声源:读回上次放置的锚点(speaker.json,坏数据按无锚点)。
         com.muoniumplayer.compat.mc.SpeakerManager.init();

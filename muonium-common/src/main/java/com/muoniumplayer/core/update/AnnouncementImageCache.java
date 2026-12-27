@@ -119,6 +119,11 @@ public final class AnnouncementImageCache implements AutoCloseable {
     }
 
     /** 只允许模组内置的两张赞助图；读包、校验和解码全部沿同一后台队列。 */
+    /** 是否是随包内置的两张二维码资源（不走网络、不受外链白名单限制）。 */
+    public static boolean isBundledResource(String path) {
+        return resourceKey(path) != null;
+    }
+
     public void requestResource(String resourcePath) {
         String resourceKey = resourceKey(resourcePath);
         if (resourceKey == null) return;

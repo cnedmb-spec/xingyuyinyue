@@ -56,7 +56,7 @@ public class GuiAnnouncements extends GuiScreen {
      * 只收 {@code ExtensionScreen}，公告窗不是，所以这里直接用原版的 {@code setScreen}。</p>
      */
     public static void open(net.minecraft.client.gui.screens.Screen parent) {
-        // 定制版：移除公告中心界面，所有入口均不再打开。
+        Minecraft.getInstance().gui.setScreen(new GuiAnnouncements(parent));
     }
 
     /**
@@ -69,8 +69,13 @@ public class GuiAnnouncements extends GuiScreen {
      * 本 tick 直接跳过 —— 两个提示天然排队，不会互相盖掉。</p>
      */
     public static void tickAutoShow(Minecraft mc) {
-        // 定制版：不再自动弹出公告中心。
-        return;
+        if (mc == null || !AnnouncementChecker.shouldShow()) return;
+        net.minecraft.client.gui.screens.Screen current = mc.gui.screen();
+        boolean atMainMenu = current instanceof TitleScreen;
+        boolean inGameIdle = current == null && mc.level != null && mc.player != null;
+        if (!atMainMenu && !inGameIdle) return;
+        AnnouncementChecker.markShownThisSession();
+        mc.gui.setScreen(new GuiAnnouncements(atMainMenu ? current : null));
     }
 
     @Override

@@ -92,7 +92,12 @@ public class MuoniumPlayerMod implements ClientModInitializer {
                         client.onScreenRendered(renderedScreen);
                         client.onRenderLayerNotice(extractor, true);
                     });
-            // 定制版：不添加主菜单「公告」入口。
+            // 主菜单上的「公告」入口。AFTER_INIT 在原版 init() 之后派发，窗口 resize 时会再来一次，
+            // 而那时原版已经清空了自己的组件，所以这里 add 一次就是一次，不会越加越多。
+            // 26.2 把 Screens.getButtons 改名成了 getWidgets（返回的还是同一份活列表）。
+            if (TitleMenuAnnouncementButton.appliesTo(screen)) {
+                Screens.getWidgets(screen).add(TitleMenuAnnouncementButton.create());
+            }
         });
     }
 }

@@ -149,7 +149,7 @@ class SidebarHeader extends Panel {
 
         // 有未读公告时才出现，位置同 SPlayer 顶栏里那颗「有更新」按钮：紧跟在搜索区后面。
         SPlayerButton announcement = SPlayerButton.icon(SPlayerIcons.MEGAPHONE, SPlayerButton.Variant.TERTIARY)
-                .badge(() -> false);
+                .badge(AnnouncementChecker::hasUnread);
         announcement.setTooltip("公告");
         announcement.onPrimaryClick(() -> NCMScreen.getInstance().openAnnouncements());
         announcement.setBeforeRenderCallback(() -> announcement.setBounds(
@@ -159,7 +159,7 @@ class SidebarHeader extends Panel {
 
         this.settingsButton = SPlayerButton.icon(SPlayerIcons.SETTINGS, SPlayerButton.Variant.TERTIARY)
                 .active(() -> this.menuOpen)
-                .badge(() -> false);
+                .badge(AnnouncementChecker::hasUnread);
         this.settingsButton.setTooltip("设置");
         this.settingsButton.onPrimaryClick(() -> this.menuOpen = !this.menuOpen);
         this.settingsButton.setBeforeRenderCallback(() -> this.settingsButton.setBounds(
@@ -183,7 +183,7 @@ class SidebarHeader extends Panel {
 
         // 显隐由父组件驱动：被 setHidden 的控件整帧跳过自己的回调，没法把自己再显示回来。
         this.setBeforeRenderCallback(() -> {
-            announcement.setHidden(true);
+            announcement.setHidden(!unread);
             downloads.setHidden(!download);
             double size = Math.max(SPlayerStyle.px(24), Math.min(SPlayerStyle.px(40), getHeight() - SPlayerStyle.px(16)));
             layout.measure(getWidth(), size, unread, download, sourcePillWidth(), account.preferredWidthFor(size));
@@ -193,7 +193,7 @@ class SidebarHeader extends Panel {
 
     @Override
     public void renderWidget(double mouseX, double mouseY, int wheel) {
-        boolean nextUnread = false;
+        boolean nextUnread = AnnouncementChecker.hasUnread();
         boolean nextDownload = DownloadCatalog.shouldShowEntry();
         int nextMode = bar.search.selectedMode();
         boolean unchanged = account.refresh() && unread == nextUnread && download == nextDownload && searchMode == nextMode;

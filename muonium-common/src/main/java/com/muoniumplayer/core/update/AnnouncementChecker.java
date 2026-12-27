@@ -149,26 +149,61 @@ public final class AnnouncementChecker {
      * 而版本号是按 {@code <mc>-<loader>} 查出来的 —— 所以查表要的 mc / loader 这里也得给。
      * 共享源码不许出现任何加载器 API，加载器 id 只能由外壳登记后传进来。</p>
      */
+    /**
+     * 星域音乐内置内容：作者「星河」的公告、赞助与交流群，纯中文、离线可用，
+     * 不再读取原作者的远端清单。后续要改内容只需改下面这段 JSON。
+     */
+    private static final String LOCAL_CONTENT_JSON = "{"
+            + "\"schema\":3,"
+            + "\"announcements\":["
+            + "{\"id\":\"xingyu-welcome\",\"date\":\"2026-12-28\",\"kind\":\"公告\","
+            + "\"title\":\"欢迎来到星域音乐\",\"badge\":\"星域音乐\","
+            + "\"body\":\"星域音乐是星河为 Minecraft 26.4 定制的免费音乐播放器，支持网易云、QQ音乐、酷狗、哔哩哔哩、汽水等音源，逐字歌词、灵动岛、自动混音与一起听房间一应俱全。\"},"
+            + "{\"id\":\"xingyu-group\",\"date\":\"2026-12-28\",\"kind\":\"交流\","
+            + "\"title\":\"加入星域服务器交流群\","
+            + "\"body\":\"QQ 群号：1103336948（星域服务器交流群）。进群可反馈问题、分享歌单、获取最新安装包与汽水取码工具。\","
+            + "\"link\":\"https://qm.qq.com/q/TOic8R3feE\",\"linkText\":\"加入QQ群\","
+            + "\"actions\":[{\"text\":\"加入QQ群\",\"url\":\"https://qm.qq.com/q/TOic8R3feE\"}]}"
+            + "],"
+            + "\"sponsorships\":["
+            + "{\"id\":\"xingyu-sponsor\",\"title\":\"收款方：星河 · 自愿赞赏\","
+            + "\"body\":\"微信扫一扫识别赞赏码，赞助完全自愿，金额由你决定。不赞助也享有全部功能，感谢你的支持与陪伴。\","
+            + "\"image\":\"/assets/muonium/textures/sponsor/wechat-qr.jpg\","
+            + "\"imageAlt\":\"星河微信赞赏码\",\"imageFit\":\"contain\"}"
+            + "],"
+            + "\"communities\":["
+            + "{\"id\":\"xingyu-community\",\"title\":\"星域服务器交流群\","
+            + "\"body\":\"QQ 群号：1103336948，扫码加入或点击下方按钮直接跳转。一起交流使用体验、分享歌单。\","
+            + "\"image\":\"/assets/muonium/textures/sponsor/afdian-qr.png\","
+            + "\"imageAlt\":\"星域服务器交流群二维码\",\"imageFit\":\"contain\","
+            + "\"actions\":[{\"text\":\"加入QQ群\",\"url\":\"https://qm.qq.com/q/TOic8R3feE\"}]}"
+            + "]"
+            + "}";
+
+    /** 载入星河内置的中文内容，不访问网络，也不读原作者清单。 */
     public static void beginFetch(String modVersion, String minecraftVersion, String loader) {
         synchronized (LOCK) {
-            if (started) {
-                return;
-            }
+            if (started) return;
             started = true;
         }
         currentVersion = modVersion == null ? "" : modVersion.trim();
         mcVersion = minecraftVersion == null ? "" : minecraftVersion.trim();
         loaderId = loader == null ? "" : loader.trim();
-        startThread(false);
+        applyLocalContent();
     }
 
-    /**
-     * 强制重拉一次，绕开 30 分钟缓存。公告窗底部的「刷新」用它。
-     *
-     * <p>正在拉的时候不叠第二条线程，返回 {@code false} —— 界面据此提示「上一次还在跑」。</p>
-     */
+    private static void applyLocalContent() {
+        UpdateManifest manifest = UpdateManifest.parse(LOCAL_CONTENT_JSON);
+        if (manifest == null) return;
+        currentSnapshot = new Snapshot(manifest.announcements(), manifest.sponsorships(), manifest.communities());
+        resolved = true;
+        fetching = false;
+    }
+
+    /** 内容内置，刷新就是重新载入同一份内容，不需要联网。 */
     public static boolean refresh() {
-        return startThread(true);
+        applyLocalContent();
+        return false;
     }
 
     /** 当前公告列表（不可变，永不为 null）。 */

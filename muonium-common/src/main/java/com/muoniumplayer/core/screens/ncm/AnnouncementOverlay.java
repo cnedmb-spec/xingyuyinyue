@@ -30,12 +30,12 @@ public final class AnnouncementOverlay extends NCMPanel {
     private static final double FOOTER = 76;
     private static final double CARD_PAD = 22;
     private static final int FOLDED_LINES = 3;
-    private static final String[] TABS = {"公告", "赞助", "交流群"};
+    private static final String[] TABS = {"星河公告", "赞助星河", "交流群"};
     private static final String[] GLYPHS = {PartyIcons.CHANNEL, PartyIcons.VIP, PartyIcons.GROUP};
-    private static final String[] TITLES = {"好音乐，也有新消息", "让热爱，继续发声", "音乐之外，还有同好"};
+    private static final String[] TITLES = {"星域音乐 · 最新公告", "支持星河 · 自愿赞赏", "星域服务器交流群"};
     private static final String[] INTRO = {
-            "更新、活动与重要提醒，都在这里。",
-            "每一份支持，都是让项目继续前进的力量。",
+            "版本更新、群活动与重要提醒，都在这里。",
+            "每一份支持，都是让星域音乐继续前进的力量。",
             "交流使用体验、分享歌单，一起把播放器变得更好。"
     };
 
@@ -216,9 +216,9 @@ public final class AnnouncementOverlay extends NCMPanel {
     private double heroTextWidth() { return Math.max(1, hero.getWidth() - (hero.getWidth() < 560 ? 48 : 158)); }
 
     private String sectionEyebrow() {
-        if (motion.visible() == 1) return "SUPPORT / 赞助专栏";
-        if (motion.visible() == 2) return "COMMUNITY / 交流群专栏";
-        return "WHAT’S NEW / 公告专栏";
+        if (motion.visible() == 1) return "星河 · 赞助专栏";
+        if (motion.visible() == 2) return "星域音乐 · 交流群专栏";
+        return "星域音乐 · 公告专栏";
     }
 
     private void buildEmpty() {
@@ -234,7 +234,7 @@ public final class AnnouncementOverlay extends NCMPanel {
                 () -> empty.getWidth() * .5, () -> 136, () -> empty.getWidth() - 32,
                 () -> NcmExpressivePalette.live().text());
         NcmExpressive.centered(empty, () -> AnnouncementChecker.isFetching()
-                        ? "正在同步远端内容，请稍候…" : "内容发布后会自动出现在这里。",
+                        ? "正在加载内容，请稍候…" : "暂无内容，敬请期待。",
                 NcmExpressive::captionFont, () -> empty.getWidth() * .5, () -> 169,
                 () -> empty.getWidth() - 32, () -> NcmExpressivePalette.live().muted());
         for (int index = 0; index < 2; index++) {
@@ -441,8 +441,10 @@ public final class AnnouncementOverlay extends NCMPanel {
             @Override public void onRender(double x, double y) {
                 if (view.data == null || getWidth() <= 1) return;
                 String url = view.data.image();
-                images.request(url);
-                AnnouncementImageCache.State state = images.state(url);
+                boolean bundled = AnnouncementImageCache.isBundledResource(url);
+                if (bundled) images.requestResource(url);
+                else images.request(url);
+                AnnouncementImageCache.State state = bundled ? images.resourceState(url) : images.state(url);
                 view.imageState = state;
                 if (state == AnnouncementImageCache.State.READY && view.imageArrived == 0) {
                     view.imageArrived = System.nanoTime();
@@ -460,8 +462,14 @@ public final class AnnouncementOverlay extends NCMPanel {
             @Override public void onRender(double x, double y) {
                 if (view.imageState != AnnouncementImageCache.State.READY || view.data == null) return;
                 float alpha = (float) NcmPromptMotion.reveal(view.imageArrived, System.nanoTime(), 360);
-                images.draw(view.data.image(), SkijaGfx.canvas(), Rect.makeXYWH((float) getX(), (float) getY(),
-                        (float) getWidth(), (float) getHeight()), 18, "contain".equals(view.data.imageFit()), getAlpha() * alpha);
+                String url = view.data.image();
+                if (AnnouncementImageCache.isBundledResource(url)) {
+                    images.drawResource(url, SkijaGfx.canvas(), Rect.makeXYWH((float) getX(), (float) getY(),
+                            (float) getWidth(), (float) getHeight()), 18, "contain".equals(view.data.imageFit()), getAlpha() * alpha);
+                } else {
+                    images.draw(url, SkijaGfx.canvas(), Rect.makeXYWH((float) getX(), (float) getY(),
+                            (float) getWidth(), (float) getHeight()), 18, "contain".equals(view.data.imageFit()), getAlpha() * alpha);
+                }
             }
         };
         view.art.addChild(imageInk);
@@ -504,7 +512,9 @@ public final class AnnouncementOverlay extends NCMPanel {
                         Math.max(1, view.textWidth - font.getStringWidthD("…"))) + "…";
             }
         }
-        boolean art = !data.image().isEmpty() && AnnouncementChecker.isLinkAllowed(data.image());
+        boolean art = !data.image().isEmpty()
+                && (AnnouncementChecker.isLinkAllowed(data.image())
+                || AnnouncementImageCache.isBundledResource(data.image()));
         view.hasImage = art;
         view.art.setHidden(!art);
         view.textRail.setHidden(art);
