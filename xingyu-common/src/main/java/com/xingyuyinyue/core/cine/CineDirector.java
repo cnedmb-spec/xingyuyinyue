@@ -17,6 +17,12 @@ public final class CineDirector {
     private static final CineSession SESSION = new CineSession();
     private static volatile CineSession.Frame frame = CineSession.Frame.IDLE;
 
+    /** 渲染帧级低通：消除 20Hz 客户端 tick 造成的摇镜头台阶感。 */
+    private static final double RENDER_SMOOTH_RATE = 30.0d;
+    private static volatile CinePose smoothedPose;
+    private static volatile long smoothedAtNanos;
+    private static volatile long smoothedGeneration = -1L;
+
     /** 主线程场景窗口；渲染线程不得调用这些方法或持有实现对象。 */
     public interface SceneProbe {
         Object worldIdentity();
@@ -111,9 +117,48 @@ public final class CineDirector {
                 CineBeatSource.currentGrid(), PlaybackPulse.loudness());
     }
 
-    /** 同一 tick、同一 partialTick 的相机与 FOV 采样结果恒等，且没有世界查询。 */
+    /**
+     * 同一渲染帧内重复采样恒等；跨渲染帧按真实经过时间做指数低通，
+     * 使「从左往右摇镜头」这类连续运镜不受 20Hz 客户端 tick 粒度影响。
+     */
     public static CinePose currentPose(float partialTick) {
-        return frame.sample(partialTick);
+        CineSession.Frame current = frame;
+        CinePose target = current.sample(partialTick);
+        if (target == null) {
+            smoothedPose = null;
+            smoothedGeneration = -1L;
+            return null;
+        }
+        long now = System.nanoTime();
+        CinePose previous = smoothedPose;
+        long previousAt = smoothedAtNanos;
+        // 同一渲染帧（相机与 FOV 会各采样一次）直接复用，避免重复低通产生额外滞后。
+        if (previous != null && smoothedGeneration == current.generation()
+                && now - previousAt < 1_000_000L) {
+            return previous;
+        }
+        if (previous == null || smoothedGeneration != current.generation()
+                || now - previousAt > 250_000_000L) {
+            smoothedPose = target;
+            smoothedAtNanos = now;
+            smoothedGeneration = current.generation();
+            return target;
+        }
+        double dt = Math.min(0.1d, (now - previousAt) / 1.0e9d);
+        double alpha = 1.0d - Math.exp(-RENDER_SMOOTH_RATE * dt);
+        double yaw = previous.yawDeg() + CineShots.wrapDegrees(
+                (float) (target.yawDeg() - previous.yawDeg()));
+        CinePose blended = new CinePose(
+                previous.x() + (target.x() - previous.x()) * alpha,
+                previous.y() + (target.y() - previous.y()) * alpha,
+                previous.z() + (target.z() - previous.z()) * alpha,
+                (float) (previous.yawDeg() + (yaw - previous.yawDeg()) * alpha),
+                (float) (previous.pitchDeg() + (target.pitchDeg() - previous.pitchDeg()) * alpha),
+                (float) (previous.rollDeg() + (target.rollDeg() - previous.rollDeg()) * alpha),
+                (float) (previous.fovOffsetDeg() + (target.fovOffsetDeg() - previous.fovOffsetDeg()) * alpha));
+        smoothedPose = blended;
+        smoothedAtNanos = now;
+        return blended;
     }
 
     public static float fovOffsetDeg(float partialTick) {
