@@ -41,6 +41,13 @@ abstract class MusicKeybindMixin {
             return;
         }
         String name = InputConstants.getKey(event).getName();
+        // 26.4 的 SDL 键码表偶尔把右 Shift 解析成 unknown，故障时会误命中未绑定动作；
+        // 直接用扫描码认出右 Shift，保证它始终只对应「打开音乐界面」。
+        if ("key.keyboard.unknown".equals(name)
+                && event.key() == com.xingyuyinyue.compat.lwjgl2.Keyboard.toGlfw(
+                        com.xingyuyinyue.compat.lwjgl2.Keyboard.KEY_RSHIFT)) {
+            name = "key.keyboard.right.shift";
+        }
         boolean inWorld = mc.level != null && mc.player != null;
         if (inWorld && screen == null && mc.isWindowActive()) {
             com.xingyuyinyue.XingyuYinyueClient.getInstance().onShortcutPress(name);

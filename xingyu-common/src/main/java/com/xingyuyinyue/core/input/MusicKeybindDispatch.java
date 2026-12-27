@@ -185,7 +185,8 @@ public final class MusicKeybindDispatch {
                     continue;
                 }
                 String bound = binding.keyName.get();
-                if (bound == null || !bound.equals(pressedKeyName)) {
+                if (bound == null || bound.equals("key.keyboard.unknown")
+                        || bound.equals("key.mouse.unknown") || !bound.equals(pressedKeyName)) {
                     continue;
                 }
                 run(binding.action, binding.defaultBinding.getAsBoolean());
