@@ -137,10 +137,16 @@ public final class SpeakerManager {
     }
 
     private static void say(Minecraft mc, String text) {
-        try {
-            mc.gui.hud.getChat().addClientSystemMessage(Component.literal(text));
-        } catch (Throwable ignored) {
-            // 聊天栏偶尔不可用(截图/加载屏):提示是锦上添花,静默。
-        }
+        Runnable post = () -> {
+            try {
+                if (mc.gui != null && mc.gui.hud != null) {
+                    mc.gui.hud.getChat().addClientSystemMessage(Component.literal(text));
+                }
+            } catch (Throwable ignored) {
+                // 聊天栏偶尔不可用(截图/加载屏):提示是锦上添花,静默。
+            }
+        };
+        if (mc.isSameThread()) post.run();
+        else mc.executeIfPossible(post);
     }
 }
