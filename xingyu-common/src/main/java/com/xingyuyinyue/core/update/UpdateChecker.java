@@ -77,7 +77,6 @@ public final class UpdateChecker {
             "https://gh-proxy.com/https://raw.githubusercontent.com/cnedmb-spec/xingyuyinyue/main/update.json",
             "https://ghfast.top/https://raw.githubusercontent.com/cnedmb-spec/xingyuyinyue/main/update.json",
             "https://raw.githubusercontent.com/cnedmb-spec/xingyuyinyue/main/update.json",
-            "https://gcore.jsdelivr.net/gh/cnedmb-spec/xingyuyinyue@main/update.json",
     };
 
     /** 还没查完，或者这一次没能得出任何结论。 */
