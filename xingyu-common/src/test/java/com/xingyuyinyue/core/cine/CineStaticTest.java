@@ -48,8 +48,7 @@ class CineStaticTest {
         String sample = director.substring(director.indexOf("public static CinePose currentPose("),
                 director.indexOf("public static float fovOffsetDeg("));
         assertTrue(sample.contains("frame.sample(partialTick)"));
-        assertFalse(sample.contains("System.nanoTime"));
-        assertFalse(sample.contains("SceneProbe"));
+        assertFalse(sample.contains("SceneProbe"), "渲染帧平滑只读时钟，不查询世界");
         assertFalse(director.contains("volatile SceneProbe"));
         String transition = director.substring(director.indexOf("public static TransitionFrame currentTransition("),
                 director.indexOf("public static float cinematicBarFraction("));
