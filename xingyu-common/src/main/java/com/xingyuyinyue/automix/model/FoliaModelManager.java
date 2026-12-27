@@ -54,15 +54,22 @@ public final class FoliaModelManager {
     public interface Callback { void done(boolean ok, String detail); }
 
     /** Cloudflare first. The Android runtime is in the update repository, desktop assets are releases. */
+    /** 星河自有托管（模型、Python/ONNX 运行包全部在此，国内加速镜像并行竞速）。 */
+    private static final String OWN_RELEASE =
+            "https://github.com/cnedmb-spec/xingyuyinyue/releases/download/assets-v1/";
+    private static final String OWN_RELEASE_PROXY =
+            "https://gh-proxy.com/https://github.com/cnedmb-spec/xingyuyinyue/releases/download/assets-v1/";
+
     static List<String> downloadSources(String name) {
         List<String> sources = new java.util.ArrayList<>();
         // 星河自建模型镜像优先：config/xingyu/mirrors/folia.txt 或 -Dxingyu.mirrors.folia=...
-        for (String prefix : com.xingyuyinyue.core.utils.network.CustomMirrors.resolve("folia", List.of())) {
+        for (String prefix : com.xingyuyinyue.core.utils.network.CustomMirrors.resolve(
+                "folia", List.of(OWN_RELEASE, OWN_RELEASE_PROXY))) {
             sources.add(prefix + name);
         }
         if (name.equals(Kind.HTDEMUCS_6S.file)) {
-            sources.add("https://files.melodifymc.cc.cd/folia/" + name);
             sources.add("https://gh-proxy.com/https://github.com/zihe114514/xingyuyinyue-updates/releases/download/models-v1/" + name);
+            sources.add("https://files.melodifymc.cc.cd/folia/" + name);
             return sources;
         }
         String backup = switch (name) {
@@ -72,8 +79,8 @@ public final class FoliaModelManager {
                     "https://gh-proxy.com/https://raw.githubusercontent.com/zihe114514/xingyuyinyue-updates/main/";
             default -> MIRRORS[1];
         };
-        sources.add(MIRRORS[0] + name);
         sources.add(backup + name);
+        sources.add(MIRRORS[0] + name);
         return sources;
     }
 
