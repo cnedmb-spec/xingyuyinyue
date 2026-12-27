@@ -151,10 +151,12 @@ class UpdateCheckStaticTest {
         }
         assertEquals(3, UpdateChecker.MANIFEST_URLS.length,
                 "三个源分属不同 CDN / 加速入口，少一个就少一层兜底；加源/删源时一起改这条");
-        assertTrue(UpdateChecker.MANIFEST_URLS[0].contains("ghfast"),
-                "ghfast 排第一位：它回源最快（max-age=300），别把 raw 挪回最前面");
+        assertTrue(UpdateChecker.MANIFEST_URLS[0].contains("gh-proxy.com"),
+                "gh-proxy 排第一位：实测回源最新，别把带长缓存的镜像挪到前面");
         assertTrue(String.join("\n", UpdateChecker.MANIFEST_URLS).contains("ghfast"),
-                "ghfast.top 是 raw 的加速入口（max-age=300），国内得靠它和 gcore");
+                "ghfast.top 是 raw 的加速入口，国内可用");
+        assertFalse(String.join("\n", UpdateChecker.MANIFEST_URLS).contains("gcore.jsdelivr.net"),
+                "gcore.jsdelivr.net 对 @main 缓存旧清单（曾把 3.1.0 顶掉 1.0.0），不许加回来");
         assertTrue(String.join("\n", UpdateChecker.MANIFEST_URLS).contains("raw.githubusercontent.com"),
                 "raw 直连必须留着：两个加速入口都被墙时它是最后一条路");
         assertFalse(String.join("\n", UpdateChecker.MANIFEST_URLS).contains("jsdmirror"),
