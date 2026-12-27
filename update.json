@@ -3,14 +3,14 @@
   "channels": {
     "26.4": {
       "latest": "3.1.0",
-      "page": "https://qm.qq.com/q/TOic8R3feE",
-      "notes": "星域音乐 1.0.0 定制版，作者星河。更新与交流请加入星域服务器交流群（QQ 群 1103336948）。"
+      "page": "https://qm.qq.com/q/V8AcrNG6WW",
+      "notes": "星域音乐 1.0.0 定制版，作者星河。更新与交流请加入星域音乐交流群（QQ 群 305437066）。"
     }
   },
   "fallback": {
     "latest": "3.1.0",
-    "page": "https://qm.qq.com/q/TOic8R3feE",
-    "notes": "星域音乐 1.0.0 定制版，作者星河。更新与交流请加入星域服务器交流群（QQ 群 1103336948）。"
+    "page": "https://qm.qq.com/q/V8AcrNG6WW",
+    "notes": "星域音乐 1.0.0 定制版，作者星河。更新与交流请加入星域音乐交流群（QQ 群 305437066）。"
   },
   "announcements": [],
   "sponsorships": [],

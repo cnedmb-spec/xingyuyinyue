@@ -22,7 +22,7 @@ import java.util.function.Consumer;
 
 /** 自愿赞助提示；启动计数归 SponsorNotice，图片随本浮层的真实生命周期释放。 */
 public final class SponsorNoticeOverlay extends NCMPanel {
-    public static final String QQ_GROUP_URL = "https://qm.qq.com/q/TOic8R3feE";
+    public static final String QQ_GROUP_URL = "https://qm.qq.com/q/V8AcrNG6WW";
     public static final String AFDIAN_IMAGE = "/assets/xingyuyinyue/textures/sponsor/afdian-qr.png";
     public static final String WECHAT_IMAGE = "/assets/xingyuyinyue/textures/sponsor/wechat-qr.jpg";
     private static final double INSET = 24;
@@ -39,7 +39,7 @@ public final class SponsorNoticeOverlay extends NCMPanel {
     private final SheetClock clock = SheetClock.cascade();
     private final NcmExpressiveLayout layout = new NcmExpressiveLayout();
     private final List<LabelWidget> bodyLabels = new ArrayList<>();
-    private final Channel[] channels = {new Channel("加入QQ群", "扫码加入星域服务器交流群 · 群号 1103336948", AFDIAN_IMAGE, QQ_GROUP_URL),
+    private final Channel[] channels = {new Channel("加入QQ群", "扫码加入星域音乐交流群 · 群号 305437066", AFDIAN_IMAGE, QQ_GROUP_URL),
             new Channel("微信赞赏", "收款方：星河 · 自愿赞赏", WECHAT_IMAGE, "")};
     private Panel dialog;
     private ScrollPanel viewport;
@@ -308,7 +308,7 @@ public final class SponsorNoticeOverlay extends NCMPanel {
         imageSize = enlarged >= 0 ? Math.max(1, Math.min(400, innerWidth() - 40))
                 : Math.max(1, Math.min(220, cardWidth - 36));
         cardHeight = imageSize + 146;
-        String source = enlarged < 0 ? BODY : "QQ 群二维码可扫码加入星域服务器交流群；微信请使用扫一扫识别赞赏码。\n赞助金额由你决定，继续免费使用同样欢迎。";
+        String source = enlarged < 0 ? BODY : "QQ 群二维码可扫码加入星域音乐交流群；微信请使用扫一扫识别赞赏码。\n赞助金额由你决定，继续免费使用同样欢迎。";
         CFontRenderer font = NcmExpressive.bodyFont();
         long revision = font == null ? -1 : font.metricsRevision();
         double textWidth = Math.max(1, innerWidth() - 36);

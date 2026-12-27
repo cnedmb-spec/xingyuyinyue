@@ -33,7 +33,7 @@ class AnnouncementDataTest {
                 + "\"announcements\":[{\"id\":\"same\",\"title\":\"a\",\"link\":\"https://github.com/x\","
                 + "\"linkText\":\"legacy\",\"image\":\"https://raw.githubusercontent.com/x/q.png\","
                 + "\"imageAlt\":\" QR \",\"imageFit\":\"contain\",\"badge\":\" new \","
-                + "\"actions\":[{\"text\":\"Open\",\"url\":\"https://qm.qq.com/q/TOic8R3feE\"}]}],"
+                + "\"actions\":[{\"text\":\"Open\",\"url\":\"https://qm.qq.com/q/V8AcrNG6WW\"}]}],"
                 + "\"sponsorships\":[{\"id\":\"same\",\"title\":\"s\"},{\"id\":\"same\",\"title\":\"dup\"}],"
                 + "\"communities\":[{\"id\":\"same\",\"body\":\"c\"}]}";
         UpdateManifest manifest = UpdateManifest.parse(json);
@@ -51,7 +51,7 @@ class AnnouncementDataTest {
         assertEquals("contain", card.imageFit());
         assertEquals("new", card.badge());
         assertEquals("Open", card.actions().get(0).text());
-        assertEquals("https://qm.qq.com/q/TOic8R3feE", card.actions().get(0).url());
+        assertEquals("https://qm.qq.com/q/V8AcrNG6WW", card.actions().get(0).url());
         assertThrows(UnsupportedOperationException.class, () -> card.actions().clear());
         assertThrows(UnsupportedOperationException.class, () -> manifest.sponsorships().clear());
         assertThrows(UnsupportedOperationException.class, () -> manifest.communities().clear());
@@ -128,7 +128,7 @@ class AnnouncementDataTest {
     @Test
     void httpsActionsReuseCentralPolicyAndRejectCredentialsAndPorts() {
         for (String url : Arrays.asList("https://qm.qq.com/example", "https://qq.com:443/a",
-                "https://qm.qq.com/q/TOic8R3feE", "https://github.com/cnedmb-spec/xingyuyinyue",
+                "https://qm.qq.com/q/V8AcrNG6WW", "https://github.com/cnedmb-spec/xingyuyinyue",
                 " HTTPS://GITHUB.COM/a ", "https://github.com/cnedmb-spec/xingyuyinyue")) {
             assertTrue(UpdateChecker.isAllowedPage(url), url);
             assertEquals(UpdateChecker.isAllowedPage(url), AnnouncementChecker.isLinkAllowed(url));

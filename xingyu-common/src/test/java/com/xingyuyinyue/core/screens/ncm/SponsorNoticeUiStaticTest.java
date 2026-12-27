@@ -77,7 +77,7 @@ class SponsorNoticeUiStaticTest {
     @Test
     void imagesAreBundledContainAndLinksUseTheExistingWhitelistAndExplicitActions() throws IOException {
         String overlay = read("SponsorNoticeOverlay.java");
-        assertTrue(overlay.contains("https://qm.qq.com/q/TOic8R3feE"));
+        assertTrue(overlay.contains("https://qm.qq.com/q/V8AcrNG6WW"));
         assertTrue(overlay.contains("收款方：星河"));
         assertTrue(overlay.contains("\"感谢支持与陪伴\""));
         assertTrue(overlay.contains("images.requestResource(channel.resource)"));

@@ -81,7 +81,7 @@ public final class SkijaNatives {
     public static final String PINNED_SKIJA_VERSION = "0.143.17";
 
     /** 伴生包的下载页提示文案用的下载地址（只给首页，不给会变的深链）。 */
-    public static final String NATIVE_DOWNLOAD_PAGE = "https://qm.qq.com/q/TOic8R3feE";
+    public static final String NATIVE_DOWNLOAD_PAGE = "https://qm.qq.com/q/V8AcrNG6WW";
 
     /** 覆盖解压目标目录；不设时统一落在 {@code config/xingyu/native/skija}。 */
     private static final String PROP_DIR = "xingyu.skija.dir";

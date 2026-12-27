@@ -121,7 +121,7 @@ class UpdateCheckStaticTest {
                 "子域必须放行");
         assertTrue(UpdateChecker.isAllowedPage("https://modrinth.com/mod/x"));
         assertTrue(UpdateChecker.isAllowedPage(UpdateChecker.DOWNLOAD_PAGE), "兜底页自己必须在白名单里");
-        assertTrue(UpdateChecker.isAllowedPage("https://qm.qq.com/q/TOic8R3feE"), "作者 QQ 群");
+        assertTrue(UpdateChecker.isAllowedPage("https://qm.qq.com/q/V8AcrNG6WW"), "作者 QQ 群");
         assertTrue(UpdateChecker.isAllowedPage("https://github.com/cnedmb-spec/xingyuyinyue/releases/download/assets-v1/update.json"),
                 "自有仓库发布页");
         assertFalse(UpdateChecker.isAllowedPage("https://qm.qq.com.evil.com/download"),

@@ -32,7 +32,7 @@ public final class AnnouncementOverlay extends NCMPanel {
     private static final int FOLDED_LINES = 3;
     private static final String[] TABS = {"星河公告", "赞助星河", "交流群"};
     private static final String[] GLYPHS = {PartyIcons.CHANNEL, PartyIcons.VIP, PartyIcons.GROUP};
-    private static final String[] TITLES = {"星域音乐 · 最新公告", "支持星河 · 自愿赞赏", "星域服务器交流群"};
+    private static final String[] TITLES = {"星域音乐 · 最新公告", "支持星河 · 自愿赞赏", "星域音乐交流群"};
     private static final String[] INTRO = {
             "版本更新、群活动与重要提醒，都在这里。",
             "每一份支持，都是让星域音乐继续前进的力量。",

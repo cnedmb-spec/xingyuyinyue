@@ -55,7 +55,7 @@ public final class UpdateChecker {
      * <p>老客户端（白名单里还没有这个域名的版本）拿到指向这里的 {@code page} 会判定不合规，
      * 退到它们各自内置的 GitHub 仓库页 —— 能打开，只是不在官网，不会变成打不开。</p>
      */
-    public static final String DOWNLOAD_PAGE = "https://qm.qq.com/q/TOic8R3feE";
+    public static final String DOWNLOAD_PAGE = "https://qm.qq.com/q/V8AcrNG6WW";
 
     /**
      * 清单源。启动时<b>全部同时拉</b>（每个源一条线程），再取版本号最高的那一份

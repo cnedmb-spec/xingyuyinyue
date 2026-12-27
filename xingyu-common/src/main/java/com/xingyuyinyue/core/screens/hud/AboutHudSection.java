@@ -21,7 +21,7 @@ final class AboutHudSection {
     private static Group versions() {
         return new Group("版本与更新", HudSettingsIcons.INFO,
             action(HudSettingsModel::versionLabel,
-                    "现在装的是什么版本。点一下加入星域服务器交流群。",
+                    "现在装的是什么版本。点一下加入星域音乐交流群。",
                     HudSettingsModel::openDownloadPage),
             action(HudSettingsModel::updateStateLabel,
                     "有新版本时点一下加入交流群获取，没有的话就现在重新检查一次。",
