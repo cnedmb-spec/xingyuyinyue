@@ -56,7 +56,7 @@ public final class XingyuYinyueClient {
 
     public static final String MOD_ID = "xingyuyinyue";
     public static final String MOD_NAME = "星域音乐";
-    public static final String MOD_VERSION = "3.1.0";
+    public static final String MOD_VERSION = "1.0.0";
 
     /**
      * 本工程对应的 Minecraft 版本。刻意写死而不是问原版要：共享源码不许引用加载器 API，
