@@ -179,25 +179,25 @@ public class MusicLyricsWidget extends ExtensionModule implements SharedConstant
         // 同款方向）。编辑器预览除外：编辑器 HUD 段的外层矩阵已经带 correction（预览选框
         // 与它对齐），这里再乘就是双乘——选框和实物会差一个 correction 因子（guiScale=3
         // 时 11% 的尺寸差与明显错位）。所以 correction 只在真实 HUD 回调路径压入。
-        float hudScale = editorPreviewActive ? editorPreviewScale : HudConfig.lyricScale;
+        boolean barMode = cineBarMode && !editorPreviewActive;
+        double barLayoutH = 0d;
+        if (barMode) {
+            double corrY = com.xingyuyinyue.core.screens.ncm.WindowAdaptiveScale.correctionY();
+            barLayoutH = RenderSystem.getHeightNotScaled()
+                    * Math.min(1d, com.xingyuyinyue.core.cine.CineDirector.cinematicBarFraction()) / corrY;
+        }
+        float hudScale = barMode ? 1f : editorPreviewActive ? editorPreviewScale : HudConfig.lyricScale;
         float baseW = HudConfig.lyricWidth;
-        float baseH = HudConfig.lyricHeight;
+        // 黑条模式：视口高度直接取黑条高度、放大字号并只显示两行，避免按玩家平时的三行框高缩放变小。
+        float baseH = barMode ? (float) Math.max(48d, barLayoutH) : HudConfig.lyricHeight;
         wpsInterface.setWidth(baseW);
         wpsInterface.setHeight(baseH);
         float hudX;
         float hudY;
-        if (cineBarMode && !editorPreviewActive) {
+        if (barMode) {
             // 卡点运镜：桌面歌词放进下方电影黑条，横向位置由玩家的「桌面歌词对齐」决定。
-            double corrX = com.xingyuyinyue.core.screens.ncm.WindowAdaptiveScale.correctionX();
-            double corrY = com.xingyuyinyue.core.screens.ncm.WindowAdaptiveScale.correctionY();
             double layoutW = RenderSystem.getLayoutWidth();
             double layoutH = RenderSystem.getLayoutHeight();
-            double barLayoutH = RenderSystem.getHeightNotScaled()
-                    * Math.min(1d, com.xingyuyinyue.core.cine.CineDirector.cinematicBarFraction()) / corrY;
-            // 黑条通常只有屏高 13%，按玩家当前框高自动缩放，保证完整落在黑条内。
-            float fitScale = barLayoutH > 4d && baseH > 0f
-                    ? (float) (barLayoutH * 0.9d / baseH) : hudScale;
-            hudScale = Math.max(0.25f, Math.min(hudScale, fitScale));
             double boxW = baseW * hudScale;
             double boxH = baseH * hudScale;
             String align = DesktopLyricSetting.modeName();
@@ -433,9 +433,12 @@ public class MusicLyricsWidget extends ExtensionModule implements SharedConstant
                     ? viewportTop
                     : viewportTop + (viewportHeight - blockHeight) * .5;
 
+            if (cineBarMode && !singleLineMode) {
+                blockTop = Math.max(viewportTop, blockTop - getFontRenderer().getHeight() * 0.35d);
+            }
             double fadePadding = singleLineMode ? 0 : getEdgeFadeSize();
             double y = blockTop;
-            if (!singleLineMode) {
+            if (!singleLineMode && !cineBarMode) {
                 for (int i = groupStart - 1; i >= 0; i--) {
                     LyricLine line = CloudMusic.lyrics.get(i);
                     LyricLayout layout = createLyricLayout(line);
@@ -453,7 +456,9 @@ public class MusicLyricsWidget extends ExtensionModule implements SharedConstant
             }
 
             if (singleLineMode) return;
+            int cineNextDrawn = 0;
             for (int i = groupEnd + 1; i < CloudMusic.lyrics.size(); i++) {
+                if (cineBarMode && cineNextDrawn++ >= 1) break;
                 if (y > viewportBottom + fadePadding) {
                     break;
                 }
@@ -1395,11 +1400,11 @@ public class MusicLyricsWidget extends ExtensionModule implements SharedConstant
     }
 
     private static CFontRenderer getFontRenderer() {
-        return FontManager.pf28bold;
+        return cineBarMode ? FontManager.pf34bold : FontManager.pf28bold;
     }
 
     private static CFontRenderer getSmallFontRenderer() {
-        return FontManager.pf18bold;
+        return cineBarMode ? FontManager.pf20bold : FontManager.pf18bold;
     }
 
     private void bigFrString(String text, double x, double y, int color) {
