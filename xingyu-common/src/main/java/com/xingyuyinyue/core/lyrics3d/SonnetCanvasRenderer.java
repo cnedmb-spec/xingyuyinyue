@@ -267,6 +267,10 @@ final class SonnetCanvasRenderer implements AutoCloseable {
         double aspect = camera.windowWidth() > 0 && camera.windowHeight() > 0
                 ? camera.windowWidth() / (double) camera.windowHeight() : 16.0 / 9;
         double vertical = Math.max(20, Math.min(150, camera.fovDeg())) * 0.5;
+            if (com.xingyuyinyue.core.cine.CineDirector.isActive()) {
+                double bar = Math.max(0d, Math.min(0.45d, com.xingyuyinyue.core.cine.CineDirector.cinematicBarFraction()));
+                vertical = Math.toDegrees(Math.atan(Math.tan(Math.toRadians(vertical)) * Math.max(0.3d, 1d - 2d * bar)));
+            }
         double horizontal = Math.toDegrees(Math.atan(Math.tan(Math.toRadians(vertical)) * aspect));
         double ratio = WorldLyricsState.PX_TO_WORLD * settings.scale / WorldLyricsState.DISTANCE_NORM;
         double yawLimit = Math.max(0, horizontal - Math.toDegrees(Math.atan(DESIGN_WIDTH * 0.5 * ratio)) - 2);
