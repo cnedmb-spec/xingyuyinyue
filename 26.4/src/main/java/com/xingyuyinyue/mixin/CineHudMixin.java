@@ -35,10 +35,18 @@ abstract class CineHudMixin {
     @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void muonium$cineOverlay(GuiGraphicsExtractor graphics,
                                      CallbackInfo ci) {
-        if (!CineDirector.isActive()) return;
-        Runnable overlay = CineDirector.cineOverlayRunnable();
-        if (overlay != null) {
-            com.xingyuyinyue.render.skija.SkijaHost.deferPostCompositeCineOverlay(overlay);
-        }
+        // F1 隐藏 HUD 时 extractRenderState 的常规分支会跳过全部 HUD 元素，
+        // 但 TAIL 仍会到达：借此把桌面歌词（及卡点运镜黑条）挂到帧末合成链上。
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        boolean hudHidden = mc != null && mc.gui != null && mc.gui.hud != null
+                && mc.gui.hud.isHidden();
+        Runnable cineOverlay = CineDirector.cineOverlayRunnable();
+        if (cineOverlay == null && !hudHidden) return;
+        com.xingyuyinyue.render.skija.SkijaHost.deferPostCompositeCineOverlay(() -> {
+            if (cineOverlay != null) cineOverlay.run();
+            if (hudHidden) {
+                com.xingyuyinyue.XingyuYinyueClient.renderDesktopLyricsOverlay();
+            }
+        });
     }
 }
