@@ -548,6 +548,25 @@ public final class XingyuYinyueClient {
         return screen instanceof com.xingyuyinyue.core.screens.hudstudio.HudStudioScreen;
     }
 
+    /**
+     * F1 隐藏 HUD 或卡点运镜藏起 HUD 时，在帧末合成链里单独绘制桌面歌词。
+     * 卡点运镜激活时歌词落在下方电影黑条内，横向位置沿用玩家的「桌面歌词对齐」设置。
+     */
+    public static void renderDesktopLyricsOverlay() {
+        XingyuYinyueClient client = INSTANCE;
+        if (client.api == null) return;
+        com.xingyuyinyue.core.widget.impl.MusicLyricsWidget lyrics =
+                com.xingyuyinyue.core.XingyuYinyueExtension.getInstance().musicLyrics;
+        if (lyrics == null || !lyrics.isEnabled()) return;
+        boolean cine = com.xingyuyinyue.core.cine.CineDirector.isActive();
+        com.xingyuyinyue.core.widget.impl.MusicLyricsWidget.setCineBarMode(cine);
+        try {
+            lyrics.onRender();
+        } finally {
+            com.xingyuyinyue.core.widget.impl.MusicLyricsWidget.setCineBarMode(false);
+        }
+    }
+
     private void onHudRenderUnguarded() {
         // 26.x 的 HUD 回调在 Screen 打开期间照常触发。两头要区别对待：
         // 1) HUD 工作室需要看到真实 HUD —— 工作室的意义就是「一边拖一边看效果」。
