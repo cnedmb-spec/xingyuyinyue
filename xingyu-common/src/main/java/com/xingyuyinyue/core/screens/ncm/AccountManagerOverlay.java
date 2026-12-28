@@ -2533,7 +2533,10 @@ public final class AccountManagerOverlay extends MusicSourceOverlay {
                     if (!isCurrent(platform, token)) return;
                     if (state == QrLoginState.WAITING) {
                         transientErrors = 0;
-                        publishQrStatus(platform, token, waitingText(platform), 3);
+                        String hint = platform == MusicPlatform.QISHUI
+                                ? com.xingyuyinyue.core.ncm.qishui.QishuiMusicService.getQrStatusHint() : "";
+                        publishQrStatus(platform, token,
+                                hint != null && hint.contains("限流") ? hint : waitingText(platform), 3);
                     } else if (state == QrLoginState.SCANNED) {
                         transientErrors = 0;
                         publishQrStatus(platform, token, "已扫码，请在手机上确认…", 3);
