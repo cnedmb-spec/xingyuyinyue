@@ -426,6 +426,7 @@ public final class HttpDownloadRace {
         for (int i = 0; i < chunks; i++) slices[i] = new File(part.getAbsolutePath() + ".chunk" + i);
         File assembled = new File(part.getAbsolutePath() + ".assembled");
         Throwable[] errors = new Throwable[chunks];
+        AtomicLong chunkDone = new AtomicLong(0L);
         var pool = java.util.concurrent.Executors.newFixedThreadPool(chunks,
                 java.lang.Thread.ofPlatform().daemon(true).name("xingyu-chunk-", 0).factory());
         try {
@@ -437,7 +438,8 @@ public final class HttpDownloadRace {
                 pool.execute(() -> {
                     RANGE_HEADER_OVERRIDE.set("bytes=" + start + "-" + end);
                     try {
-                        fetchRange(url, start, end, bytes, slice);
+                        fetchRange(url, start, end, bytes, slice,
+                                chunkDone, already + chunkDone.get(), bytes, leader, progress);
                     } catch (Throwable failure) {
                         errors[index] = failure;
                     } finally {
@@ -520,15 +522,17 @@ public final class HttpDownloadRace {
         }
     }
 
-    private static void fetchRange(String url, long start, long end, long total, File slice) throws IOException {
+    private static void fetchRange(String url, long start, long end, long total, File slice,
+                                   AtomicLong chunkDone, long already, long expectedBytes,
+                                   AtomicLong leader, IntConsumer progress) throws IOException {
+        long expected = end - start + 1L;
         for (int attempt = 0; attempt < 5; attempt++) {
             HttpURLConnection connection = null;
             try {
                 connection = openFollowing(URI.create(url).toURL(), 0, 0L);
                 int code = connection.getResponseCode();
                 if (code != 206) throw new IOException("分块未返回 206：HTTP " + code);
-                validateContentRange(connection.getHeaderField("Content-Range"), start, total);
-                long expected = end - start + 1L;
+                validateChunkContentRange(connection.getHeaderField("Content-Range"), start, end, total);
                 try (InputStream input = new BufferedInputStream(connection.getInputStream());
                      FileOutputStream output = new FileOutputStream(slice)) {
                     byte[] buffer = new byte[64 * 1024];
@@ -539,8 +543,10 @@ public final class HttpDownloadRace {
                         output.write(buffer, 0, read);
                         done += read;
                         if (done > expected) throw new IOException("分块下超了：已收 " + done);
+                        reportProgress(already + done + chunkDone.get(), leader, expectedBytes, progress);
                     }
                     if (done != expected) throw new IOException("分块提前结束：" + done + " / " + expected);
+                    chunkDone.addAndGet(done);
                 }
                 return;
             } catch (IOException failure) {
@@ -549,6 +555,25 @@ public final class HttpDownloadRace {
             } finally {
                 if (connection != null) connection.disconnect();
             }
+        }
+    }
+
+    /** Range 分块响应是 {@code bytes start-end/total}（不是续传到末尾的 start-(total-1)/total）。 */
+    private static void validateChunkContentRange(String value, long start, long end, long total)
+            throws IOException {
+        if (value == null || !value.regionMatches(true, 0, "bytes ", 0, 6)) {
+            throw new IOException("分块响应缺少 Content-Range");
+        }
+        try {
+            String[] parts = value.substring(6).split("/", -1);
+            String[] range = parts[0].split("-", -1);
+            if (parts.length != 2 || range.length != 2
+                    || Long.parseLong(range[0]) != start || Long.parseLong(range[1]) != end
+                    || Long.parseLong(parts[1]) != total) {
+                throw new IOException("分块 Content-Range 与请求不符：" + value);
+            }
+        } catch (NumberFormatException malformed) {
+            throw new IOException("分块 Content-Range 格式无效：" + value, malformed);
         }
     }
 
