@@ -129,19 +129,12 @@ function randomMsToken() {
   return crypto.randomBytes(88).toString('base64');
 }
 
-const deviceId = (() => {
-  const f = path.join(os.tmpdir(), 'qishui-cookie-tool-device.txt');
-  try {
-    if (fs.existsSync(f)) return fs.readFileSync(f, 'utf8').trim() || randomNumeric(16);
-    const v = randomNumeric(16);
-    fs.writeFileSync(f, v, 'utf8');
-    return v;
-  } catch (_) {
-    return randomNumeric(16);
-  }
-})();
-const installId = randomNumeric(15);
-const verifyPortraitId = crypto.randomUUID() + '.login';
+// 每张二维码生成一套独立的设备身份。社区实测与本地对照实验都表明：
+// 多张码复用同一 device_id/install_id 会让 check_qrconnect 迅速触发 error_code:7，
+// 每码隔离后 5 秒轮询 12 次零限流。
+let deviceId = randomNumeric(16);
+let installId = randomNumeric(15);
+let verifyPortraitId = crypto.randomUUID() + '.login';
 
 function collectSetCookie(headers) {
   const list = typeof headers.getSetCookie === 'function'
@@ -235,6 +228,9 @@ async function fetchQrCode() {
   mfaOpened = false;
   resend = false;
   bizParams = '';
+  deviceId = randomNumeric(16);
+  installId = randomNumeric(15);
+  verifyPortraitId = crypto.randomUUID() + '.login';
   rateLimitHits = 0;
   nextPollAt = 0;
   idleSince = 0;
@@ -263,12 +259,12 @@ async function fetchQrCode() {
     state.cookie = '';
     setPhase('waiting', '请使用抖音 App 或汽水音乐 App 扫码登录');
 
-    // 基础轮询 10 秒：实测 5 秒时第 4 次必触发上游 error_code:7，
-    // 10 秒连续轮询 9 次（跨两张码）零限流；心跳仍每 2 秒只写本地 state.json。
+    // 每码独立身份后 5 秒轮询实测零限流，且扫码确认延迟更短；
+    // 心跳仍每 2 秒只写本地 state.json，不发网络请求。
     pollingTimer = setInterval(() => {
       if (Date.now() < nextPollAt) return;
       void pollQrStatus();
-    }, 10000);
+    }, 5000);
     void pollQrStatus();
   } catch (err) {
     setPhase('error', `取码请求失败：${err.message}`, -2);
@@ -295,7 +291,6 @@ async function pollQrStatus() {
       account_sdk_source: PASSPORT_FIXED.account_sdk_source,
       device_id: deviceId,
       install_id: installId,
-      iid: PASSPORT_FIXED.iid,
       msToken: randomMsToken(),
     };
     const form = {
@@ -327,21 +322,22 @@ async function pollQrStatus() {
     }
 
     if (errCode === 7 || description.includes('频繁')) {
-      // 实测：error_code:7 是 check_qrconnect 的滑动速率窗口（约 15~20 秒超 3~4 次），
-      // 一旦触发，同一张二维码继续退避轮询也难以恢复，必须换新码。
-      // 10 秒基础轮询已把触发概率降到接近 0；万一撞到，停 20 秒让窗口清空后自动换码。
-      rateLimitHits = Math.min(4, rateLimitHits + 1);
-      const cooldownMs = 20000;
+      // 社区与本地实测：error_code:7 是临时限流，冷却 5 秒后继续（不要等 60 秒，
+      // 会把「扫码→确认」窗口整段跳过）；仅连续 3 次才换新码并重建设备身份。
+      rateLimitHits = Math.min(3, rateLimitHits + 1);
+      const cooldownMs = 5000;
       nextPollAt = Date.now() + cooldownMs;
-      setPhase('waiting', '上游限流，20 秒后自动换一张新二维码…', errCode || 7);
+      if (rateLimitHits < 3) {
+        setPhase('waiting', '上游限流，5 秒后继续检查…', errCode || 7);
+        return;
+      }
+      setPhase('waiting', '上游限流，15 秒后自动换一张新二维码…', errCode || 7);
       if (!rotateTimer) {
         rotateTimer = setTimeout(() => {
           rotateTimer = null;
-          rateLimitHits = 0;
-          nextPollAt = 0;
           stopPolling();
           void fetchQrCode();
-        }, cooldownMs);
+        }, 15000);
       }
       return;
     }
