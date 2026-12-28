@@ -665,6 +665,20 @@ public final class WorldLyricsState {
         return fov;
     }
 
+    /**
+     * 卡点运镜的电影黑条会盖住上下各 {@link com.xingyuyinyue.core.cine.CineDirector#cinematicBarFraction()}，
+     * 3D 歌词的安全视野必须扣掉这两条，否则「回屏保持」会把歌词钳到上黑条里看不见。
+     */
+    static double visibleVHalfDeg(WorldLyricsState.CameraView camera) {
+        double vHalf = saneFovDeg(camera) / 2.0;
+        if (com.xingyuyinyue.core.cine.CineDirector.isActive()) {
+            double bar = Math.max(0d, Math.min(0.45d, com.xingyuyinyue.core.cine.CineDirector.cinematicBarFraction()));
+            double visible = Math.max(0.3d, 1.0d - 2.0d * bar);
+            vHalf = Math.toDegrees(Math.atan(Math.tan(Math.toRadians(vHalf)) * visible));
+        }
+        return vHalf;
+    }
+
     // ==================== NDC 屏幕空间投影（出现位置的夹取口径） ====================
     // NDC：归一化设备坐标，±1 恰好是画面左右/上下边缘，和窗口像素、FOV 无关。
     // 偏角与 NDC 的关系是 tan 投影（本函数组就是它的正/反变换），不是线性相减 ——
@@ -1676,7 +1690,7 @@ public final class WorldLyricsState {
             groundFloor = Double.NaN;
         }
 
-        double vHalf = saneFovDeg(camera) / 2.0;
+        double vHalf = visibleVHalfDeg(camera);
         int wPx = camera.windowWidth();
         int hPx = camera.windowHeight();
         double aspect = (wPx > 0 && hPx > 0) ? (double) wPx / Math.max(1, hPx) : 16.0 / 9.0;
@@ -1947,7 +1961,7 @@ public final class WorldLyricsState {
         // 视野边缘之外 —— 回屏弹簧只能把它们拉到视野边缘停住（钳制目标就是边缘），
         // 看起来就是「字生成在背后/拉不回来」。这里把散开角钳到「该距离下可见锥内」：
         // 视野半角 − 字占半角 − 2° 边距，下限 4°（贴着视线也有散落感）。
-        double vHalf = saneFovDeg(camera) / 2.0;
+        double vHalf = visibleVHalfDeg(camera);
         double aspect = camera.windowWidth() > 0 && camera.windowHeight() > 0
                 ? (double) camera.windowWidth() / Math.max(1, camera.windowHeight())
                 : 16.0 / 9.0;
