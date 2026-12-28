@@ -96,7 +96,6 @@ let resend = false;
 let bizParams = '';
 let rateLimitHits = 0;
 let nextPollAt = 0;
-let rotateTimer = null;
 let idleSince = 0;
 let stopping = false;
 
@@ -217,10 +216,6 @@ function stopPolling() {
     clearInterval(pollingTimer);
     pollingTimer = null;
   }
-  if (rotateTimer) {
-    clearTimeout(rotateTimer);
-    rotateTimer = null;
-  }
 }
 
 async function fetchQrCode() {
@@ -331,14 +326,12 @@ async function pollQrStatus() {
         setPhase('waiting', '上游限流，5 秒后继续检查…', errCode || 7);
         return;
       }
-      setPhase('waiting', '上游限流，15 秒后自动换一张新二维码…', errCode || 7);
-      if (!rotateTimer) {
-        rotateTimer = setTimeout(() => {
-          rotateTimer = null;
-          stopPolling();
-          void fetchQrCode();
-        }, 15000);
-      }
+      // 不能在后台静默换码：游戏界面的二维码是登录时生成一次、不会自动刷新，
+      // 静默换新会让玩家扫到过期的旧码（手机报「扫码通过异常」）。
+      // 转 expired 让模组提示「点下方按钮重新获取」，玩家点按钮时界面与桥接同步换新码。
+      stopPolling();
+      nextPollAt = Date.now() + 5000;
+      setPhase('expired', '上游限流，请点下方按钮重新获取二维码', errCode || 7);
       return;
     }
 
