@@ -194,14 +194,17 @@ public class MusicLyricsWidget extends ExtensionModule implements SharedConstant
             double layoutH = RenderSystem.getLayoutHeight();
             double barLayoutH = RenderSystem.getHeightNotScaled()
                     * Math.min(1d, com.xingyuyinyue.core.cine.CineDirector.cinematicBarFraction()) / corrY;
+            // 黑条通常只有屏高 13%，按玩家当前框高自动缩放，保证完整落在黑条内。
+            float fitScale = barLayoutH > 4d && baseH > 0f
+                    ? (float) (barLayoutH * 0.9d / baseH) : hudScale;
+            hudScale = Math.max(0.25f, Math.min(hudScale, fitScale));
             double boxW = baseW * hudScale;
             double boxH = baseH * hudScale;
             String align = DesktopLyricSetting.modeName();
             hudX = "Left".equals(align) ? 8f
                     : "Right".equals(align) ? (float) Math.max(0d, layoutW - boxW - 8d)
                     : (float) Math.max(0d, (layoutW - boxW) * 0.5d);
-            hudY = (float) Math.max(0d, layoutH - Math.max(boxH, barLayoutH) * 0.5d - boxH * 0.5d);
-            if (boxH < barLayoutH) hudY = (float) (layoutH - barLayoutH * 0.5d - boxH * 0.5d);
+            hudY = (float) Math.max(0d, layoutH - barLayoutH * 0.5d - boxH * 0.5d);
         } else {
             hudX = editorPreviewActive
                     ? editorPreviewX
