@@ -91,7 +91,8 @@ final class SkijaCompanionDownload {
             new File(com.xingyuyinyue.core.settings.ConfigPaths.ONBOARDING.getParentFile(), "skija-mirrors.txt");
 
     static List<String> mirrorPrefixes() {
-        return com.xingyuyinyue.core.utils.network.CustomMirrors.resolve("skija", MIRRORS);
+        return com.xingyuyinyue.core.utils.network.CustomMirrors.resolve(
+                "skija", MIRRORS, PROP_EXTRA_MIRRORS, EXTRA_MIRROR_FILE);
     }
 
     /** 关闭自动下载的开关（默认开，只有显式 {@code =false} 才关）。包级可见：静态测试要读它。 */
