@@ -8,11 +8,11 @@ final class CineSession {
     private static final long FALLBACK_SHOT_NANOS = 12_000_000_000L;
     private static final long TICK_NANOS = 50_000_000L;
     private static final double TICK_SECONDS = 0.05d;
-    private static final double CAMERA_POSITION_ACCEL = 8d;
+    private static final double CAMERA_POSITION_ACCEL = 3d;
     private static final double CAMERA_POSITION_SPEED = 3.5d;
-    private static final double CAMERA_ANGLE_ACCEL = 60d;
+    private static final double CAMERA_ANGLE_ACCEL = 6d;
     private static final double CAMERA_ANGLE_SPEED = 30d;
-    private static final double CAMERA_FOV_ACCEL = 6d;
+    private static final double CAMERA_FOV_ACCEL = 4d;
     private static final double CAMERA_FOV_SPEED = 3d;
 
     record Playback(boolean playing, long sessionId, long songId, long positionMillis,
@@ -350,69 +350,49 @@ final class CineSession {
         yawVelocity = pitchVelocity = rollVelocity = fovVelocity = 0d;
     }
 
+    /**
+     * 临界阻尼二阶弹簧（SmoothDamp）：追踪匀速移动的目标时速度连续、不过冲、
+     * 不会像旧的比例限速弹簧那样周期性「吸附到目标并把速度清零」造成摇镜头一卡一卡。
+     * acceleration 参数沿用旧名，语义是阻尼速率（1/秒，越大跟随越紧）。
+     */
+    /**
+     * 临界阻尼二阶弹簧（SmoothDamp）：追踪匀速移动的目标时速度连续、不过冲、
+     * 不会像旧的比例限速弹簧那样周期性「吸附到目标并把速度清零」造成摇镜头一卡一卡。
+     * acceleration 参数沿用旧名，语义是阻尼速率（1/秒，越大跟随越紧）。
+     */
     private static Step spring(double current, double target, double velocity, double acceleration,
                                double maxSpeed, double dt) {
-        double error = target - current;
-        double desired = clamp(error / Math.max(dt, 1.0e-4d), -maxSpeed, maxSpeed);
-        double nextVelocity = clamp(velocity + clamp(desired - velocity, -acceleration * dt, acceleration * dt),
-                -maxSpeed, maxSpeed);
-        double next = current + nextVelocity * dt;
-        return (target - next) * error <= 0d ? new Step(target, 0d) : new Step(next, nextVelocity);
+        double smoothTime = 1.0d / Math.max(1.0e-3d, acceleration);
+        double omega = 2.0d / smoothTime;
+        double x = omega * dt;
+        double exp = 1.0d / (1.0d + x + 0.48d * x * x + 0.235d * x * x * x);
+        double change = current - target;
+        double temp = (velocity + omega * change) * dt;
+        double nextVelocity = clamp((velocity - omega * temp) * exp, -maxSpeed, maxSpeed);
+        return new Step(target + (change + temp) * exp, nextVelocity);
     }
 
     private static Step springAngle(double current, double target, double velocity, boolean wrap,
                                     double acceleration, double maxSpeed, double dt) {
         double error = wrap ? CineShots.wrapDegrees((float) (target - current)) : target - current;
-        double desired = clamp(error / Math.max(dt, 1.0e-4d), -maxSpeed, maxSpeed);
-        double nextVelocity = clamp(velocity + clamp(desired - velocity,
-                -acceleration * dt, acceleration * dt), -maxSpeed, maxSpeed);
-        double step = nextVelocity * dt;
-        if (Math.abs(step) >= Math.abs(error)) return new Step(current + error, 0d);
-        return new Step(current + step, nextVelocity);
+        return spring(current, current + error, velocity, acceleration, maxSpeed, dt);
     }
 
     private static VectorStep springVector(double x, double y, double z, double targetX, double targetY,
                                            double targetZ, double velocityX, double velocityY,
                                            double velocityZ, double acceleration, double maxSpeed, double dt) {
-        double errorX = targetX - x;
-        double errorY = targetY - y;
-        double errorZ = targetZ - z;
-        double errorLength = Math.sqrt(errorX * errorX + errorY * errorY + errorZ * errorZ);
-        double desiredSpeed = Math.min(maxSpeed, errorLength / Math.max(dt, 1.0e-4d));
-        double desiredScale = errorLength <= 1.0e-9d ? 0d : desiredSpeed / errorLength;
-        double desiredX = errorX * desiredScale;
-        double desiredY = errorY * desiredScale;
-        double desiredZ = errorZ * desiredScale;
-        double changeX = desiredX - velocityX;
-        double changeY = desiredY - velocityY;
-        double changeZ = desiredZ - velocityZ;
-        double changeLength = Math.sqrt(changeX * changeX + changeY * changeY + changeZ * changeZ);
-        double maxChange = acceleration * dt;
-        if (changeLength > maxChange && changeLength > 0d) {
-            double scale = maxChange / changeLength;
-            changeX *= scale;
-            changeY *= scale;
-            changeZ *= scale;
-        }
-        double nextVelocityX = velocityX + changeX;
-        double nextVelocityY = velocityY + changeY;
-        double nextVelocityZ = velocityZ + changeZ;
-        double speed = Math.sqrt(nextVelocityX * nextVelocityX + nextVelocityY * nextVelocityY
-                + nextVelocityZ * nextVelocityZ);
+        Step sx = spring(x, targetX, velocityX, acceleration, maxSpeed, dt);
+        Step sy = spring(y, targetY, velocityY, acceleration, maxSpeed, dt);
+        Step sz = spring(z, targetZ, velocityZ, acceleration, maxSpeed, dt);
+        double speed = Math.sqrt(sx.velocity() * sx.velocity()
+                + sy.velocity() * sy.velocity() + sz.velocity() * sz.velocity());
         if (speed > maxSpeed && speed > 0d) {
             double scale = maxSpeed / speed;
-            nextVelocityX *= scale;
-            nextVelocityY *= scale;
-            nextVelocityZ *= scale;
+            return new VectorStep(sx.value(), sy.value(), sz.value(),
+                    sx.velocity() * scale, sy.velocity() * scale, sz.velocity() * scale);
         }
-        double stepX = nextVelocityX * dt;
-        double stepY = nextVelocityY * dt;
-        double stepZ = nextVelocityZ * dt;
-        if (stepX * errorX + stepY * errorY + stepZ * errorZ >= errorLength * errorLength) {
-            return new VectorStep(targetX, targetY, targetZ, 0d, 0d, 0d);
-        }
-        return new VectorStep(x + stepX, y + stepY, z + stepZ,
-                nextVelocityX, nextVelocityY, nextVelocityZ);
+        return new VectorStep(sx.value(), sy.value(), sz.value(),
+                sx.velocity(), sy.velocity(), sz.velocity());
     }
 
     private static double[] clampVector(double x, double y, double z, double maxLength) {
