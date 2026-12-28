@@ -17,8 +17,11 @@ public final class CineDirector {
     private static final CineSession SESSION = new CineSession();
     private static volatile CineSession.Frame frame = CineSession.Frame.IDLE;
 
-    /** 渲染帧级低通：消除 20Hz 客户端 tick 造成的摇镜头台阶感。 */
-    private static final double RENDER_SMOOTH_RATE = 30.0d;
+    /**
+     * 渲染帧级低通速率（10/s ≈ 100ms 时间常数）：必须明显慢于 20Hz 客户端 tick，
+     * 否则每个 50ms 节拍仍会漏出台阶。100ms 阻尼足以把摇镜头的离散更新完全抹平。
+     */
+    private static final double RENDER_SMOOTH_RATE = 10.0d;
     private static volatile CinePose smoothedPose;
     private static volatile long smoothedAtNanos;
     private static volatile long smoothedGeneration = -1L;
