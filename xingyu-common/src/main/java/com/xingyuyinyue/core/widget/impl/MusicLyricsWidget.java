@@ -157,6 +157,13 @@ public class MusicLyricsWidget extends ExtensionModule implements SharedConstant
         return CloudMusic.getSecondaryLyrics(bean);
     }
 
+    /** F1 隐藏 HUD 或卡点运镜时，由帧末合成链单独绘制桌面歌词。 */
+    private static boolean cineBarMode;
+
+    public static void setCineBarMode(boolean enabled) {
+        cineBarMode = enabled;
+    }
+
     public void onRender() {
 
         if (!shouldRender()) {
@@ -177,12 +184,32 @@ public class MusicLyricsWidget extends ExtensionModule implements SharedConstant
         float baseH = HudConfig.lyricHeight;
         wpsInterface.setWidth(baseW);
         wpsInterface.setHeight(baseH);
-        float hudX = editorPreviewActive
-                ? editorPreviewX
-                : (float) (HudConfig.lyricX * (RenderSystem.getLayoutWidth() - baseW * hudScale));
-        float hudY = editorPreviewActive
-                ? editorPreviewY
-                : (float) (HudConfig.lyricY * (RenderSystem.getLayoutHeight() - baseH * hudScale));
+        float hudX;
+        float hudY;
+        if (cineBarMode && !editorPreviewActive) {
+            // 卡点运镜：桌面歌词放进下方电影黑条，横向位置由玩家的「桌面歌词对齐」决定。
+            double corrX = com.xingyuyinyue.core.screens.ncm.WindowAdaptiveScale.correctionX();
+            double corrY = com.xingyuyinyue.core.screens.ncm.WindowAdaptiveScale.correctionY();
+            double layoutW = RenderSystem.getLayoutWidth();
+            double layoutH = RenderSystem.getLayoutHeight();
+            double barLayoutH = RenderSystem.getHeightNotScaled()
+                    * Math.min(1d, com.xingyuyinyue.core.cine.CineDirector.cinematicBarFraction()) / corrY;
+            double boxW = baseW * hudScale;
+            double boxH = baseH * hudScale;
+            String align = DesktopLyricSetting.modeName();
+            hudX = "Left".equals(align) ? 8f
+                    : "Right".equals(align) ? (float) Math.max(0d, layoutW - boxW - 8d)
+                    : (float) Math.max(0d, (layoutW - boxW) * 0.5d);
+            hudY = (float) Math.max(0d, layoutH - Math.max(boxH, barLayoutH) * 0.5d - boxH * 0.5d);
+            if (boxH < barLayoutH) hudY = (float) (layoutH - barLayoutH * 0.5d - boxH * 0.5d);
+        } else {
+            hudX = editorPreviewActive
+                    ? editorPreviewX
+                    : (float) (HudConfig.lyricX * (RenderSystem.getLayoutWidth() - baseW * hudScale));
+            hudY = editorPreviewActive
+                    ? editorPreviewY
+                    : (float) (HudConfig.lyricY * (RenderSystem.getLayoutHeight() - baseH * hudScale));
+        }
         wpsInterface.setX(hudX);
         wpsInterface.setY(hudY);
 
